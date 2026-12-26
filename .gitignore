@@ -1,0 +1,12 @@
+__pycache__/
+data/
+records/
+rehearsal/
+runs/
+server.log
+server.pid
+*.part
+*.pt
+*.pth
+*.zip
+.venv/
