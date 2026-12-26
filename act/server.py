@@ -26,7 +26,7 @@ import torch
 from . import demos, evaluate, lock, score
 from .cell import HEIGHT, WIDTH
 from .demos import ROOT
-from .train import WEIGHTS, load
+from .train import WEIGHTS, changed, load, settle, train
 
 STEPS, MORE = (10000, 20000, 40000), 80000                   # the trial training; MORE only if the last of STEPS wins
 SLACK, TRIAL_SEED = 2., 100                                  # the rule for its result
@@ -111,6 +111,7 @@ class Experiment:
         self.check()
         say(f"2/6 生成示范：{len(self.positions['train'])} 段训练，{len(self.positions['val'])} 段验证")
         demos.make(cores(), self.base/"data"/"demos", self.positions, self.picture, lambda done, count: say(f"  {done}/{count} 段"))
+        self.dry_run()
         say(f"3/6 试训练一个标准 ACT，在 {len(self.positions['dev'])} 个开发位置上选训练步数")
         steps = self.choose()
         say(f"4/6 正式训练 9 个模型，每个 {steps:,} 步，三个一批")
@@ -140,6 +141,24 @@ class Experiment:
                 raise SystemExit("磁盘不够 15 GB。请把仓库放在 /root/autodl-tmp 下面。")
             fetch()
         write(self.base/"runs"/"machine.json", machine)
+
+    def dry_run(self):
+        """Four steps of training with a stop in between, and two trials: a problem shows now and not in an hour."""
+        if (self.base/"runs"/"trial").exists():
+            return
+        start, place = time.time(), self.base/"runs"/"dry"
+        shutil.rmtree(place, ignore_errors=True)
+        config = changed([f"{k}={v}" for k, v in self.network.items()])
+        for steps in (2, 4):
+            train(place, config, 1, steps, folder=self.base/"data"/"demos", prepare=settle if self.small else None)
+        with self.crew() as pool:
+            record = evaluate.rollout(load(place/"step4.pt", self.device), self.positions["dev"][:2], 100, pool)
+            again = evaluate.play(record["actions"], self.positions["dev"][:2], pool)
+        if (again["stages"] != record["stages"]).any():
+            raise SystemExit("同样的动作重放出了不同的结果，先不要跑，把这行发给我。")
+        shutil.rmtree(place)
+        torch.cuda.empty_cache()
+        say(f"  试跑通过（{time.time()-start:.0f} 秒）")
 
     def choose(self):
         """The smallest number of steps within SLACK points of the best on the development positions.

@@ -141,7 +141,7 @@ def train(run, config, seed, steps, keep=(), folder=DATA, weights=WEIGHTS, batch
     if cuda:
         model.eye.to(memory_format=torch.channels_last)
         torch.backends.cudnn.benchmark = True
-    optimiser = torch.optim.AdamW(model.parameters(), rate, weight_decay=DECAY, fused=cuda)
+    optimiser = torch.optim.AdamW(model.parameters(), rate, weight_decay=DECAY)
     done, lines, log = 0, [], run/"log.csv"
     if (run/"last.pt").exists():
         state = torch.load(run/"last.pt", map_location="cpu", weights_only=True)
