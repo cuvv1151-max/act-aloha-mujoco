@@ -2,22 +2,19 @@
 
 [English](README.md) · [训练前写定的方案](plan.md) · [![tests](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml)
 
-仿真里的模仿学习。策略只看一个俯视相机和自己的关节角，从 50 段示范里学会用右臂夹起方块，再递给左臂。
-策略是 [ACT](https://arxiv.org/abs/2304.13705)（Action Chunking with Transformers），用 PyTorch 从头写。
+仿真里的模仿学习。策略只看一个俯视相机和自己的关节角，从 50 段示范里学会用右臂夹起方块，再递给左臂。策略是 [ACT](https://arxiv.org/abs/2304.13705)（Action Chunking with Transformers），用 PyTorch 从头写。
 
 ![脚本示范](docs/script.gif)
 
 *训练用的脚本示范。脚本知道方块在哪，策略得自己看。*
 
-**进度：**代码、500 个测试位置和判定标准已经写定。9 个模型还没有训练，所以这里还没有结果。
+**进度**：代码、500 个测试位置和判定标准已经写定。9 个模型还没有训练，所以这里还没有结果。
 
 ## 里面有什么
 
-- **环境**（[`act/cell.py`](act/cell.py)）：ACT 论文仿真任务里的 ViperX 双臂和方块，直接用 `mujoco` 写，不依赖 dm_control，
-  所以在 Windows + Python 3.13 上也能装。每一集都能按记录的动作原样重放。
+- **环境**（[`act/cell.py`](act/cell.py)）：ACT 论文仿真任务里的 ViperX 双臂和方块，直接用 `mujoco` 写，不依赖 dm_control，所以在 Windows + Python 3.13 上也能装。每一集都能按记录的动作原样重放。
 - **示范**（[`act/demos.py`](act/demos.py)）：用逆运动学写的脚本，在本项目用到的 860 个位置上全部成功。
-- **策略**（[`act/model.py`](act/model.py)）：ResNet18、Transformer 编码器和解码器，训练时带 CVAE，共 5,160 万参数。
-  单元测试把 LeRobot 的权重放进来，输出和 LeRobot 相差不到 1e-5。
+- **策略**（[`act/model.py`](act/model.py)）：ResNet18、Transformer 编码器和解码器，训练时带 CVAE，共 5,160 万参数。单元测试把 LeRobot 的权重放进来，输出和 LeRobot 相差不到 1e-5。
 - **实验**（[`plan.md`](plan.md)）：标准 ACT、把一次输出的 100 步改成 10 步、去掉 CVAE。各训练 3 个种子，在 500 个位置上测试。
 
 ## 怎么跑
