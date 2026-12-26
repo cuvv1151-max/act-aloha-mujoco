@@ -17,6 +17,7 @@ import urllib.request
 import zipfile
 from collections import Counter
 from hashlib import sha256
+from http.client import HTTPException
 from pathlib import Path
 
 import numpy as np
@@ -85,8 +86,8 @@ def fetch(target=WEIGHTS, sources=SOURCES):
                 target.write_bytes(data)
                 return
             say("  内容不对，换下一个地址")
-        except OSError as problem:
-            say(f"  失败：{problem}")
+        except (OSError, HTTPException) as problem:
+            say(f"  失败：{problem!r}")
     raise SystemExit("预训练权重没有下载成功。重新粘贴一次命令；还不行就把上面的内容发给我。")
 
 
