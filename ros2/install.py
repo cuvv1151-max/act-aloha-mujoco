@@ -52,7 +52,8 @@ def works(program, folder):
 
 def own(folder):
     proxies = {f"{k}_proxy".upper(): v for k, v in urllib.request.getproxies().items() if k in ("http", "https")}      # those of the browser, which micromamba does not know
-    return dict(proxies, **os.environ, MAMBA_ROOT_PREFIX=str(folder/"cache"))
+    rest = {k: v for k, v in os.environ.items() if k.upper() not in ("PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV", "__PYVENV_LAUNCHER__")}     # of the Python that called
+    return dict(proxies, **rest, MAMBA_ROOT_PREFIX=str(folder/"cache"))
 
 
 def main(folder):

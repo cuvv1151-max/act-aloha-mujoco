@@ -46,7 +46,6 @@ def bootstrap():
     env = dict(install.own(HOME), ACT_HOME=str(ROOT), PYTHONPATH=str(ROOT), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", COLCON_LOG_LEVEL="40",
                ROS_LOG_DIR=str(HOME/"log"), ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST",  # the nodes talk only on this computer
                MKL_CBWR="AUTO")                                     # the same input gives the same output
-    env.pop("PYTHONHOME", None)
     inside = [program, "run", "-p", HOME/"env"]
     place = HOME/"ws"
     if not shell or not (place/"install").exists():

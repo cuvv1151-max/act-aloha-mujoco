@@ -1,6 +1,6 @@
 """A second look at the ROS 2 results by a program that shares no code with act/ and ros2/.
 
-    python -m report.check_ros2 ros2_results.zip        # writes ros2/results/check.json
+    python -m report.check_ros2 ros2_results.zip ros2/results/check.json
 
 It checks the archive's fingerprints, the positions and that the delays were as announced, plays every recorded trial
 again in MuJoCo from its actions alone, judges it by its own reading of the contacts, and works out the rates, their
@@ -132,8 +132,6 @@ def main(archive):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    out = ROOT/"ros2"/"results"
-    out.mkdir(exist_ok=True)
-    (out/"check.json").write_text(json.dumps(main(sys.argv[1]), indent=1)+"\n", encoding="utf-8")
+    Path(sys.argv[2]).write_text(json.dumps(main(sys.argv[1]), indent=1)+"\n", encoding="utf-8")
