@@ -5,7 +5,7 @@
     python ros2/study/run.py --shell            # a prompt that knows ROS 2 and the three packages: ros2 topic list
     python ros2/study/run.py --test             # the tests of the nodes
     python ros2/study/run.py --small            # the whole chain with a tiny network and few trials
-    python ros2/study/run.py --small --blank    # and without drawing, for computers that cannot
+    python ros2/study/run.py --small --blank    # and with grey pictures of full size, for computers that cannot draw
 
 Any Python 3 can start it. Finished parts are skipped, so the same command goes on after an interruption.
 """
@@ -44,7 +44,8 @@ def bootstrap():
     say("1/6 准备环境")
     program = install.main(HOME)
     env = dict(install.own(HOME), ACT_HOME=str(ROOT), PYTHONPATH=str(ROOT), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", COLCON_LOG_LEVEL="40",
-               ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST", MKL_CBWR="AUTO")             # the nodes talk only on this computer; the same input gives the same output
+               ROS_LOG_DIR=str(HOME/"log"), ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST",  # the nodes talk only on this computer
+               MKL_CBWR="AUTO")                                     # the same input gives the same output
     env.pop("PYTHONHOME", None)
     inside = [program, "run", "-p", HOME/"env"]
     place = HOME/"ws"
@@ -79,16 +80,19 @@ class Experiment:
         self.nets = self.out/"weights" if small else HOME/"weights"
         self.places = ROOT/"ros2"/"study"/"positions.json", ROOT/"results"/"positions.json"
         self.archive = ROOT/("ros2_small.zip" if small else "ros2_results.zip")
-        self.picture = ["height:=60", "width:=80", "shadows:=256", "camera_every:=4"] if small else []
+        self.size = (60, 80) if small and not blank else (480, 640)
+        self.picture = [f"height:={self.size[0]}", f"width:={self.size[1]}", "shadows:=256"] if small else []
         self.log = self.out/"nodes.log"
 
     def run(self):
+        awake(True)
         say("2/6 检查")
         self.check()
         say("3/6 逐步同步：和不经过 ROS 2 的结果逐个比较")
         self.same()
         say("4/6 实时运行。这一步要量时间，先不要用电脑")
         self.live()
+        awake(False)
         say("5/6 不同的延迟。从这一步开始可以正常用电脑，只是会慢一些")
         self.late()
         say("6/6 统计并打包")
@@ -117,7 +121,7 @@ class Experiment:
         import torch
         self.begin()
         self.weights = self.find()
-        if not self.small and not plugged():
+        if not plugged() and not self.small:
             raise SystemExit("没有插电源，量出来的时间不能用。请插上电源，再重新粘贴一次。")
         device = "blank"
         if not self.blank:
@@ -149,7 +153,7 @@ class Experiment:
         folder.mkdir(exist_ok=True)
         if self.small:
             self.torch.manual_seed(0)
-            config = Config(chunk=100, width=32, hidden=64, encoder=1, height=60, image_width=80)
+            config = Config(chunk=100, width=32, hidden=64, encoder=1, height=self.size[0], image_width=self.size[1])
             self.torch.save(dict(config=asdict(config), model=ACT(config).state_dict()), folder/"standard-0.pt")
             return {0: folder/"standard-0.pt"}
         source = ROOT/"act_results.zip"
@@ -184,13 +188,19 @@ class Experiment:
         for seed in there:
             path, known = folder/f"standard-{seed}.pt", folder/f"seen-{seed}.json"
             if not known.exists():
-                cell, model, mine = Cell(), load(path), []
+                try:
+                    cell, model, mine = Cell(), load(path), []
+                except Exception:                                   # noqa: BLE001 - a file cut short fails in many ways
+                    size = path.stat().st_size/1e6
+                    path.unlink()
+                    raise SystemExit(f"standard-{seed}.pt 打不开：只有 {size:.0f} MB，应该约 206 MB。重新下载，再粘贴一次。") from None
                 for cube in records[0][0]:
                     joints = cell.reset(tuple(cube))
                     mine.append(whole(model.act(self.torch.from_numpy(cell.image()[None]), self.torch.from_numpy(joints[None]).float())[0].numpy()).astype(int))
                 cell.close()
                 apart = {k: int(np.abs(np.array(mine)-theirs)[..., arms].max()) for k, (_, theirs) in records.items()}
                 if min(apart, key=apart.get) != seed or apart[seed] > 150:       # its own record: about 0.002 rad away; that of another seed: 0.03 to 0.05
+                    path.unlink()                                   # so that the next start takes the new file
                     raise SystemExit(f"standard-{seed}.pt 不是种子 {seed} 的权重：动作和服务器上记下的相差 {apart[seed]/1e4:.3f} 弧度。换成对的文件，再重新粘贴一次。")
                 known.write_text(json.dumps(apart))
             found[seed] = path
@@ -236,10 +246,10 @@ class Experiment:
         self.launch("试跑，实时", place/"live", 0, 2, part="dev", realtime="true", lead=LEAD, length=120 if self.small else LENGTH)
         self.launch("试跑，逐步同步", place/"same", 0, 1, part="dev", realtime="false", length=400)
         found = score.times(*score.live_trials(place/"live"))
-        gap, whole = found["from_step_to_step"]["p50"], found["whole"]["p50"]
+        gap, sent, whole = (found[k]["p50"] for k in ("from_step_to_step", "picture", "whole"))
         if not 19 < gap < 21 and not self.small:
             raise SystemExit(f"每一步应该是 20 毫秒，实际是 {gap:.1f} 毫秒。先不要跑，把这行发给我。")
-        say(f"  试跑通过：每一步 {gap:.2f} 毫秒；从拍下画面到手臂按新动作走，{whole:.0f} 毫秒")
+        say(f"  试跑通过：每一步 {gap:.2f} 毫秒；画面送到策略 {sent:.0f} 毫秒，从拍下画面到手臂按新动作走 {whole:.0f} 毫秒")
         (self.out/"rehearsed").write_text("")
 
     def same(self):
@@ -277,9 +287,10 @@ class Experiment:
         if not self.blank:
             from ros2.study import score
             found = score.main(self.out)
-            for name, v in found["verdicts"].items():
-                say(f"  {'成立  ' if v['holds'] else '不成立'}  {name}  "+(f"{v['percent']} {v['interval']}" if "percent" in v else f"{v['numbers_that_differ']} 个不同"))
-        files = [f for f in sorted(self.out.rglob("*")) if f.is_file() and f.suffix in (".json", ".npz", ".csv", ".log") and not {"weights", "rehearsal"} & {*f.parts}]
+            names = "节点没有改变动作", "晚 0.5 秒，边做边想减去没有延迟", "晚 0.5 秒，边做边想减去从头执行", "笔记本上 50 Hz 实时，成功率"
+            for name, v in zip(names, found["verdicts"].values()):
+                say(f"  {'成立  ' if v['holds'] else '不成立'}  {name}："+(f"{v['percent']}%（{v['interval'][0]} 到 {v['interval'][1]}）" if "percent" in v else f"{v['numbers_that_differ']} 个数不同"))
+        files = [f for f in sorted(self.out.rglob("*")) if f.is_file() and f.suffix in (".json", ".npz", ".csv", ".log") and ".part." not in f.name and not {"weights", "rehearsal"} & {*f.parts}]
         part, prints = self.archive.with_name(self.archive.name+".part"), {}
         with zipfile.ZipFile(part, "w", zipfile.ZIP_STORED) as z:
             for f in files:
@@ -337,10 +348,10 @@ def plugged():
     return not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status)) or status[0] != 0
 
 
-def awake():
-    """Windows shall not go to sleep while this program runs. The request ends with the program."""
+def awake(screen):
+    """Windows shall not go to sleep, and if wanted not switch the screen off, while this program runs. The request ends with the program."""
     if WINDOWS:
-        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000003 if screen else 0x80000001)
 
 
 def processor():
@@ -370,5 +381,4 @@ if __name__ == "__main__":
     elif a.show:
         Experiment(out="out-show").show()
     else:
-        awake()
         Experiment(a.small, a.blank, a.one_seed).run()

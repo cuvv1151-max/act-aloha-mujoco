@@ -51,7 +51,8 @@ def works(program, folder):
 
 
 def own(folder):
-    return dict(os.environ, MAMBA_ROOT_PREFIX=str(folder/"cache"))
+    proxies = {f"{k}_proxy".upper(): v for k, v in urllib.request.getproxies().items() if k in ("http", "https")}      # those of the browser, which micromamba does not know
+    return dict(proxies, **os.environ, MAMBA_ROOT_PREFIX=str(folder/"cache"))
 
 
 def main(folder):

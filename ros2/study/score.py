@@ -31,7 +31,7 @@ def describe(rows):
 
 def late_trials(folder, seed, way, late):
     parts = []
-    for file in sorted((Path(folder)/"late"/f"standard-{seed}").glob(f"{way}-{late}-*.npz")):
+    for file in sorted((Path(folder)/"late"/f"standard-{seed}").glob(f"{way}-{late}-[0-9][0-9][0-9].npz")):
         with np.load(file) as f:
             parts.append({k: f[k] for k in ("cubes", "stages")})
     return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
@@ -40,7 +40,7 @@ def late_trials(folder, seed, way, late):
 def live_trials(folder):
     """{name: record} of one launch in real time, and {name: what the policy wrote down about its looks}."""
     records, looks = {}, {}
-    for file in sorted(Path(folder).glob("*-*.npz")):
+    for file in sorted(Path(folder).glob("*-[0-9][0-9][0-9].npz")):
         with np.load(file) as f:
             records[file.stem] = {k: f[k] for k in f.files}
     with (Path(folder)/"looks.csv").open(newline="") as f:

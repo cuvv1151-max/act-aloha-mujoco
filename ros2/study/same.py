@@ -5,6 +5,7 @@
 RECORDS holds trials of the launch file with realtime:=false length:=400. Every one is done again in this process, on
 this computer, and compared number by number. blank: with the grey picture of the camera node.
 A trial that differs is done once more without ROS, to see whether this computer repeats itself at all.
+The trials without ROS are kept beside OUT.json, in direct.npz.
 """
 import argparse
 import json
@@ -34,11 +35,13 @@ def main(weights, folder, out, threads=0, blank=False, shadows=None):
         torch.set_num_threads(threads)
     model = load(weights)
     cell, differ, count, stages, apart, trials, itself = Cell(model.config.height, model.config.image_width, shadows), 0, 0, 0, 0., 0, 0
-    files = sorted(Path(folder).glob("*-*.npz"))
+    kept = []
+    files = sorted(Path(folder).glob("*-[0-9][0-9][0-9].npz"))
     for file in files:
         with np.load(file) as f:
             theirs = {k: f[k] for k in f.files}
         mine = direct(cell, model, tuple(theirs["cube"]), blank)
+        kept.append((theirs["cube"], *mine))
         wrong = int((mine[0] != theirs["actions"]).sum())
         differ, count, trials = differ+wrong, count+mine[0].size, trials+(wrong > 0)
         if wrong:
@@ -47,6 +50,7 @@ def main(weights, folder, out, threads=0, blank=False, shadows=None):
     cell.close()
     found = dict(trials=len(files), numbers=count, numbers_that_differ=differ, stages_that_differ=stages, cube_ends_apart_in_metres=apart,
                  trials_that_differ=trials, of_these_also_differ_between_two_runs_without_ros=itself)
+    np.savez_compressed(Path(out).with_name("direct.npz"), names=[f.stem for f in files], **{k: np.array(v) for k, v in zip(("cubes", "actions", "stages", "ends"), zip(*kept))})
     Path(out).write_text(json.dumps(found, indent=1)+"\n", encoding="utf-8")
     return found
 

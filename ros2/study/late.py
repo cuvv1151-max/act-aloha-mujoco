@@ -13,6 +13,7 @@ import argparse
 import json
 from copy import copy
 from pathlib import Path
+from time import time
 
 import numpy as np
 import torch
@@ -75,19 +76,23 @@ def rollout(model, cubes, way, late, pool, batch=10):
             return dict(actions=np.concatenate(actions, 1), stages=np.concatenate(stages, 1), ends=np.array(ends), looks=np.array(looks))
 
 
+NAMES = dict(none="没有延迟", wait="停下来等", ahead="边做边想", rewind="从头执行")
+
+
 def run(weights, out, ways, cubes, workers, batch=10, tell=print, size=()):
     """One file for every way and every BLOCK positions. Files that are there already are left alone."""
     todo = [(way, late, k) for way, late in ways for k in range(0, len(cubes), BLOCK) if not (Path(out)/f"{way}-{late}-{k:03d}.npz").exists()]
     if todo:
         model = load(weights, "cuda" if torch.cuda.is_available() else "cpu")
         with crew(workers, *([size] if size else [])) as pool:
-            for way, late, k in todo:
+            began = time()
+            for n, (way, late, k) in enumerate(todo, 1):
                 some = [tuple(c) for c in cubes[k:k+BLOCK]]
                 record = rollout(model, some, way, late, pool, batch)
                 store(Path(out)/f"{way}-{late}-{k:03d}.npz", some, record)
                 s = record["stages"]
-                tell(f"{way:6} {late/50:.1f} s late, positions {k} to {k+len(some)-1}: {100*(s == 4).any(1).mean():.0f} % succeed, "
-                     f"{100*(s[:, -1] == 4).mean():.0f} % still hold the cube, {s.shape[1]/50:.1f} s, {len(record['looks'])} looks")
+                tell(f"{NAMES[way]}，晚 {late/50:.1f} 秒，位置 {k} 到 {k+len(some)-1}：成功 {100*(s == 4).any(1).mean():.0f}%，最后还拿着 {100*(s[:, -1] == 4).mean():.0f}%"
+                     f"（{n}/{len(todo)}，还要约 {(time()-began)/n*(len(todo)-n)/60:.0f} 分钟）")
 
 
 if __name__ == "__main__":
