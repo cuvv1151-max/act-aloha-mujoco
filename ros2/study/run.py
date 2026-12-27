@@ -134,7 +134,9 @@ class Experiment:
         say(f"  {machine['processor']}，{self.cores} 核；画面：{device}")
         say(f"  策略用 {self.threads} 个线程；权重：种子 {'、'.join(map(str, machine['seeds']))}")
         if not self.small:
-            say(f"  预计：先约 75 分钟，这段时间不要用电脑；之后约 {26000*len(self.weights)*self.pace*1.3/3600:.1f} 小时，可以正常用")
+            trials = LIVE+100-len([*(self.out/"live").rglob("test-[0-9][0-9][0-9].npz")])       # 10.7 s each
+            blocks = 50*len(self.weights)-len([*(self.out/"late").rglob("*-[0-9][0-9][0-9].npz")])      # 500 pictures each
+            say(f"  预计：先约 {5+trials*10.7/60:.0f} 分钟，这段时间不要用电脑；之后约 {blocks*500*self.pace*1.3/3600:.1f} 小时，可以正常用")
         (self.out/"machine.json").write_text(json.dumps(machine, indent=1, ensure_ascii=False)+"\n", encoding="utf-8")
         self.rehearse()
 
@@ -324,7 +326,6 @@ class Experiment:
                         say(f"    {line.rsplit(': ', 1)[-1].strip()}")
         if missing():
             raise SystemExit(f"{title} 没有跑完。重新粘贴一次会接着跑；还不行就把下面的内容发给我。\n{''.join(tail)}")
-
 
     @staticmethod
     def clear():

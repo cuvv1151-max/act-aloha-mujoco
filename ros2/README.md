@@ -27,11 +27,12 @@ ros2 launch act_bringup handover.launch.py weights:=runs/standard-0/step40000.pt
 | `robot` 手臂（MuJoCo） | `/arms/joint_trajectory` | `/joint_states`、`/cube`、`/episode`、`/outcome`、`/clock` |
 | `camera` 顶部相机 | `/joint_states`、`/cube` | `/top/image_raw` |
 | `policy` ACT | `/top/image_raw`、`/joint_states`、`/episode` | `/arms/joint_trajectory` |
-| `trials` 一次接一次地试 | `/outcome` | 服务 `/reset` |
+| `trials` 一次接一次地试 | `/outcome` | 服务 `/policy/ready`、`/reset` |
 | `viewer` 窗口，可以不开 | `/joint_states`、`/cube` | |
 
 - 画面和关节角按时间戳配对（`message_filters`），策略用的总是同一时刻的两样东西。
 - `/episode` 是“锁存”的（`TRANSIENT_LOCAL`）：策略中途重启，也能知道现在是哪一次。
+- 节点启动以后要过一会儿才互相听得见。`/policy/ready` 确认画面、关节角和动作这一圈都通了，才开始第一次。
 - `/cube` 是仿真的真值，只给相机画图用，策略收不到。
 - 换成真机时，`robot` 和 `camera` 由手臂和相机的驱动代替，`policy` 不用改。
 
