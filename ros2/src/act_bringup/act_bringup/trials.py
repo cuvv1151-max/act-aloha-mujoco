@@ -9,12 +9,11 @@ Trials whose record is already in the folder log are left out, so the same comma
 The node ends after the last trial, and the launch file ends with it.
 """
 import json
-import sys
 from pathlib import Path
 from time import monotonic
 
 import rclpy
-from aloha_sim.parent import leave_with_parent
+from aloha_sim.parent import leave, leave_with_parent
 from diagnostic_msgs.msg import DiagnosticStatus
 from rcl_interfaces.srv import SetParameters
 from rclpy.executors import ExternalShutdownException
@@ -95,4 +94,4 @@ def main():
     finally:
         trials.destroy_node()
         rclpy.try_shutdown()
-    sys.exit(code)
+    leave(code)

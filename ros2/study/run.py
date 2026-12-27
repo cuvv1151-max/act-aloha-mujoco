@@ -19,6 +19,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -81,7 +82,7 @@ class Experiment:
         self.archive = ROOT/("ros2_small.zip" if small else "ros2_results.zip")
         self.size = (60, 80) if small and not blank else (480, 640)
         self.picture = [f"height:={self.size[0]}", f"width:={self.size[1]}", "shadows:=256"] if small else []
-        self.log = self.out/"nodes.log"
+        self.log, self.limits = self.out/"nodes.log", (300, 20)     # seconds without a new record, and after the last one, until a launch counts as hanging
 
     def run(self):
         awake(True)
@@ -305,10 +306,10 @@ class Experiment:
     # ------------------------------------------------------------ helpers
 
     def launch(self, title, log, begin, count, seed=0, part="test", loud=False, **options):
-        """The nodes and count trials. What is missing afterwards is tried again, twice at most."""
+        """The nodes and count trials. What is missing afterwards is tried again, up to four times."""
         missing = lambda: [i for i in range(begin, begin+count) if not (log/f"{part}-{i:03d}.npz").exists()]
         log.mkdir(parents=True, exist_ok=True)
-        for attempt in range(3):
+        for attempt in range(5):
             if not (todo := missing()):
                 return
             self.clear()
@@ -316,27 +317,50 @@ class Experiment:
             command = [shutil.which("ros2") or "ros2", "launch", "act_bringup", "handover.launch.py", f"weights:={Path(self.weights[seed]).as_posix()}", f"log:={log.as_posix()}",
                        f"positions:={self.places[part == 'dev'].as_posix()}", f"part:={part}", f"begin:={begin}", f"count:={count}", f"threads:={self.threads}",
                        f"blank:={str(self.blank).lower()}", *self.picture, *(f"{k}:={v}" for k, v in options.items())]
-            tail, told = [], time.time()
-            with self.log.open("a", encoding="utf-8") as keep, subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", cwd=self.out) as process:
-                for line in process.stdout:
-                    keep.write(line)
-                    tail = [*tail[-25:], line]
-                    if "to go)" in line and (loud or time.time()-told > 60):
-                        told = time.time()
-                        say(f"    {line.rsplit(': ', 1)[-1].strip()}")
+            lines = []
+            with self.log.open("a", encoding="utf-8") as keep:
+                process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", cwd=self.out)
+                reader = threading.Thread(target=self.follow, args=(process.stdout, keep, lines, loud), daemon=True)
+                reader.start()
+                left, since = len(todo), time.time()
+                while process.poll() is None:
+                    time.sleep(1)
+                    if len(missing()) != left:
+                        left, since = len(missing()), time.time()
+                    elif time.time()-since > self.limits[not left]:
+                        lines.append(f"[run.py] ended: {time.time()-since:.0f} s without a new record, {left} trials left\n")
+                        self.clear(process)
+                process.wait()
+                reader.join(20)
+                if not reader.is_alive():
+                    process.stdout.close()
+                if "[run.py]" in "".join(lines[-1:]):
+                    keep.write(lines[-1])
         if missing():
-            raise SystemExit(f"{title} 没有跑完。重新粘贴一次会接着跑；还不行就把下面的内容发给我。\n{''.join(tail)}")
+            raise SystemExit(f"{title} 没有跑完。重新粘贴一次会接着跑；还不行就把下面的内容发给我。\n{''.join(lines[-25:])}")
 
     @staticmethod
-    def clear():
-        """End nodes that an interrupted run has left behind. They run from the workspace, which nothing else uses."""
+    def follow(stream, keep, lines, loud):
+        """Writes down what the nodes print, and now and then says how far they are."""
+        told = time.time()
+        for line in stream:
+            keep.write(line)
+            lines.append(line)
+            if "to go)" in line and (loud or time.time()-told > 60):
+                told = time.time()
+                say(f"    {line.rsplit(': ', 1)[-1].strip()}")
+
+    @staticmethod
+    def clear(process=None):
+        """End a launch that hangs, and nodes that an interrupted run has left behind: they run from the workspace, which nothing else uses."""
         import psutil
         mine, found = str(HOME/"ws"/"install").lower(), []
-        for p in psutil.process_iter(["cmdline"]):
-            if mine in " ".join(p.info["cmdline"] or ()).lower():
-                with contextlib.suppress(psutil.Error):
-                    p.kill()
-                    found.append(p)
+        with contextlib.suppress(psutil.Error):
+            found = [*psutil.Process(process.pid).children(recursive=True), psutil.Process(process.pid)] if process else []
+        found += [p for p in psutil.process_iter(["cmdline"]) if mine in " ".join(p.info["cmdline"] or ()).lower()]
+        for p in found:
+            with contextlib.suppress(psutil.Error):
+                p.kill()
         psutil.wait_procs(found, timeout=10)
 
 

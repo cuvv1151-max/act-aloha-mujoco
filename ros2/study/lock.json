@@ -4,7 +4,7 @@
   "ros2/install.py": "6afcbaf2ca39ccdbe4283fcfb47c64add393b0f76fb91330704101a5b2b475a7",
   "ros2/plan.md": "f040db843f407c058f0a7b38490a237115120efdb9e96273dd8ce129e1c76ef5",
   "ros2/src/act_bringup/act_bringup/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "ros2/src/act_bringup/act_bringup/trials.py": "cd01c3bde33c442ab624fa41360685ee8ab463f6ebb847aded0fbf91c2ff9871",
+  "ros2/src/act_bringup/act_bringup/trials.py": "68f71085992f4618a5434c3fa3e738f92e3825ba35699a8161ddd75d2a40831c",
   "ros2/src/act_bringup/launch/handover.launch.py": "2269bc0cf51fb72730c26c04a6f17928300987a5c244990e769927c1753fae51",
   "ros2/src/act_bringup/package.xml": "e292e594abd974197695313ecffc6937c383ea12a3d6f13bcc9745421eac4b11",
   "ros2/src/act_bringup/setup.cfg": "af817f6cf1c3a7684a3ebd34b16b6a8eaa67e6acc6ae1a87f0cdb73c57036dc2",
@@ -17,7 +17,7 @@
   "ros2/src/act_policy/setup.py": "ef4d4483632a16d79d95514225d389245d15c83560d43d05ceacabb722a9d27d",
   "ros2/src/aloha_sim/aloha_sim/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "ros2/src/aloha_sim/aloha_sim/camera.py": "e561bd668d150c6b63613915217bb5cd702c83dc3c9d25e31ac8b531c86296c6",
-  "ros2/src/aloha_sim/aloha_sim/parent.py": "0cbb872b874ef381ca3d73e97b148ad07e28c522847794d66c6e9b2eec4368ee",
+  "ros2/src/aloha_sim/aloha_sim/parent.py": "c7420a372463dfa7e547ce36b40e918e77be3c7c006478a31ddc706ca05ab68b",
   "ros2/src/aloha_sim/aloha_sim/plans.py": "66c08c5e9453db18755f879eb11970f8d0dfc1b6630c11fdc8d0c70b666e7238",
   "ros2/src/aloha_sim/aloha_sim/robot.py": "3760ff759e817046372a923d3ef6e993454f2c0a3248dd9551473140dc7fcbdf",
   "ros2/src/aloha_sim/aloha_sim/viewer.py": "37098980b4ab3191f9ce374f06760a250d965b7217cded57342e47f789ec86c1",
@@ -29,7 +29,7 @@
   "ros2/study/late.py": "72a4c8031933dd109f02ee473dbc71625961e249b2fe90695358007a611b67a2",
   "ros2/study/lock.py": "8f39b05734edd18c1373d17124b53e8a96a22f30f8ecf0069a271e63b02f32e1",
   "ros2/study/positions.json": "4ede384d48a0fe2b3ac01875d28af04d33f34b446c3087795b84c807ee44b625",
-  "ros2/study/run.py": "a0b3604c452b97f26e17300b7086c996f9c6306c5a8bded7455e45837d365896",
+  "ros2/study/run.py": "d2e080225759bf0635200f3dba4d561be008640f589c885585d6fa54a33cfb8c",
   "ros2/study/same.py": "82ad8907366c5700d59191980abbd55c66affa60a27fe7925e272c7cf354af9a",
   "ros2/study/score.py": "3c4592944bddf39039e2f8bacc0f9436dbe0a9984cb57c838efdc8f2eb013bce"
  }

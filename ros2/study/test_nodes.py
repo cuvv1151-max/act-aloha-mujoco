@@ -2,6 +2,7 @@
 import faulthandler
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -9,6 +10,7 @@ import unittest
 from contextlib import suppress
 from dataclasses import asdict
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import psutil
@@ -254,6 +256,39 @@ class ProcessTest(unittest.TestCase):
         launch.wait(60)
         self.assertGone(nodes)
         self.assertFalse(list(Path(self.log).glob("*.npz")))                   # no record of a trial that the policy could not finish
+
+
+class HangTest(unittest.TestCase):
+    """run.py starts a program in the place of ros2 that never ends."""
+
+    def attempt(self, code, count):
+        from ros2.study import run
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            folder = Path(folder)
+            e = run.Experiment(small=True, blank=True)
+            e.out, e.log, e.limits, e.threads, e.weights = folder, folder/"nodes.log", (3, 2), 1, {0: "none"}
+            (folder/"ros2.py").write_text(code)
+            start = subprocess.Popen
+            with mock.patch.object(run.subprocess, "Popen", lambda command, **more: start([sys.executable, str(folder/"ros2.py"), *command[1:]], **more)), mock.patch.object(run, "say"):
+                begin = time.monotonic()
+                try:
+                    e.launch("trial", folder/"log", 0, count)
+                    return "done", time.monotonic()-begin, e.log.read_text()
+                except SystemExit as problem:
+                    return str(problem), time.monotonic()-begin, e.log.read_text()
+
+    def test_it_hangs_after_the_last_trial(self):
+        code = "import sys, time, pathlib\nlog = pathlib.Path([a for a in sys.argv if a.startswith('log:=')][0][5:])\nfor k in range(2): (log/f'test-{k:03d}.npz').write_text(''); print('trial', flush=True)\ntime.sleep(1000)"
+        said, seconds, log = self.attempt(code, 2)
+        self.assertEqual(said, "done")
+        self.assertLess(seconds, 15)
+        self.assertIn("0 trials left", log)
+
+    def test_it_never_begins(self):
+        said, seconds, log = self.attempt("import time\nprint('hello', flush=True)\ntime.sleep(1000)", 1)
+        self.assertIn("没有跑完", said)
+        self.assertLess(seconds, 60)
+        self.assertEqual(log.count("1 trials left"), 5)
 
 
 if __name__ == "__main__":
