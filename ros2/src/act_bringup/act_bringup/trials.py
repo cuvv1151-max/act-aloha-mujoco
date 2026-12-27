@@ -20,6 +20,7 @@ from rcl_interfaces.srv import SetParameters
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_srvs.srv import Trigger
 
 
@@ -36,7 +37,7 @@ class Trials(Node):
             self.jobs = [(f"{get('part')}-{i:03d}", places[i]) for i in chosen]
         else:
             self.jobs = [(f"demo-{i:03d}", list(get("cube"))) for i in range(max(1, get("count")))]
-        self.outcome = self.create_subscription(DiagnosticStatus, "outcome", lambda m: self.ended.__setitem__(m.name, m), 10)
+        self.create_subscription(DiagnosticStatus, "outcome", lambda m: self.ended.__setitem__(m.name, m), QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.where, self.able, self.reset = self.create_client(SetParameters, "robot/set_parameters"), self.create_client(Trigger, "policy/ready"), self.create_client(Trigger, "reset")
 
     def until(self, true, seconds):
@@ -53,8 +54,7 @@ class Trials(Node):
 
     def ready(self):
         """The robot serves and the policy sees through the camera. Nodes that have started do not hear each other at once."""
-        return (all(client.service_is_ready() for client in (self.where, self.able, self.reset)) and self.outcome.get_publisher_count() > 0
-                and self.ask(self.able, Trigger.Request()).success)
+        return all(client.service_is_ready() for client in (self.where, self.able, self.reset)) and self.ask(self.able, Trigger.Request()).success
 
     def recorded(self, name):
         return bool(self.log) and (Path(self.log)/f"{name}.npz").exists()

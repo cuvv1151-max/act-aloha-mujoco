@@ -35,7 +35,7 @@ from . import wire
 from .parent import leave_with_parent
 from .plans import Plans
 
-LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)      # who joins late still gets the last one
+LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)      # who joins late still gets the last ones
 REST = whole(np.array([*START[:6], (START[6]-SHUT)/(OPEN-SHUT)]*2))            # the start pose as an action
 
 
@@ -51,7 +51,7 @@ class Robot(Node):
         self.joints = self.create_publisher(JointState, "joint_states", 200)
         self.cube = self.create_publisher(PoseStamped, "cube", 1)
         self.episode = self.create_publisher(Header, "episode", LATCHED)
-        self.outcome = self.create_publisher(DiagnosticStatus, "outcome", 10)
+        self.outcome = self.create_publisher(DiagnosticStatus, "outcome", LATCHED)
         self.clock = self.create_publisher(Clock, "clock", 10)
         self.create_subscription(JointTrajectory, "arms/joint_trajectory", self.follow, 10)
         self.create_service(Trigger, "reset", self.reset)
