@@ -1,21 +1,43 @@
 # 从零写 ACT：双机械臂传方块
 
-[English](README.md) · [训练前写定的方案](plan.md) · [![tests](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml)
+[English](README.md) · [实验报告](docs/report.md) · [训练前写定的方案](plan.md) · [![tests](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml)
 
 仿真里的模仿学习。策略只看一个俯视相机和自己的关节角，从 50 段示范里学会用右臂夹起方块，再递给左臂。策略是 [ACT](https://arxiv.org/abs/2304.13705)（Action Chunking with Transformers），用 PyTorch 从头写。
 
-![脚本示范](docs/script.gif)
+![训练好的策略](docs/success.gif)
 
-*训练用的脚本示范。脚本知道方块在哪，策略得自己看。*
+*训练好的策略在第 1 个测试位置上，右边是它看到的画面。它不知道方块的坐标。*
 
-**进度**：代码、500 个测试位置和判定标准已经写定。9 个模型还没有训练，所以这里还没有结果。
+## 结果
+
+| 策略 | 训练范围内，500 个位置 | 范围外最多 4 cm，200 个位置 |
+|---|---:|---:|
+| **标准 ACT**，一次输出 100 步 | **95.5%** | 24.5% |
+| 去掉 CVAE | 93.4% | 22.2% |
+| 标准 ACT，每 25 步重新看一眼 | 89.5% | 14.5% |
+| 对照：照搬最近的示范 | 77.4% | 10.5% |
+| 一次只输出 10 步 | 36.3% | 12.0% |
+
+除了对照，每行都是三个种子的平均。测试位置都没有训练过。
+
+- **动作分块是关键。** 一次 100 步比一次 10 步高 59.3 个百分点（95% 区间 55.9 到 62.7）。
+- **去掉 CVAE 差别很小**，低 2.1 个百分点。示范由脚本生成，每个位置只有一种做法。
+- **失败几乎都是因为没夹准。** 标准 ACT 在范围内的失败全部在离边缘 2 cm 以内。出了范围，手不会跟出去。
+
+三条判定的标准在训练前写定：ACT 学会了，动作分块有用，脚本示范下 CVAE 影响不大。三条都成立，按更严的口径（最后一步左手仍拿着方块）算也一样。9,800 次测试的动作全部保存，另写的程序逐次重放，每一次的成败都和记录相同。
+
+![各设置的成功率，以及标准 ACT 在哪些位置成功](docs/results.png)
+
+*左：实心点是原作的成功标准，空心点是最后仍拿着方块。右：“+”是 50 段示范的位置，方框是训练范围。*
+
+原理、失败分析和局限写在[实验报告](docs/report.md)里。
 
 ## 里面有什么
 
-- **环境**（[`act/cell.py`](act/cell.py)）：ACT 论文仿真任务里的 ViperX 双臂和方块，直接用 `mujoco` 写，不依赖 dm_control，所以在 Windows + Python 3.13 上也能装。每一集都能按记录的动作原样重放。
-- **示范**（[`act/demos.py`](act/demos.py)）：用逆运动学写的脚本，在本项目用到的 860 个位置上全部成功。
+- **环境**（[`act/cell.py`](act/cell.py)）：ACT 论文仿真任务里的 ViperX 双臂和方块，直接用 `mujoco` 写，不依赖 dm_control，所以在 Windows + Python 3.13 上也能装。每一集都能按记录的动作重放。
+- **示范**（[`act/demos.py`](act/demos.py)）：用逆运动学写的脚本（[动画](docs/script.gif)），在本项目用到的 860 个位置上全部成功。
 - **策略**（[`act/model.py`](act/model.py)）：ResNet18、Transformer 编码器和解码器，训练时带 CVAE，共 5,160 万参数。单元测试把 LeRobot 的权重放进来，输出和 LeRobot 相差不到 1e-5。
-- **实验**（[`plan.md`](plan.md)）：标准 ACT、把一次输出的 100 步改成 10 步、去掉 CVAE。各训练 3 个种子，在 500 个位置上测试。
+- **实验**（[`plan.md`](plan.md)）：标准 ACT、把一次输出的 100 步改成 10 步、去掉 CVAE，各训练 3 个种子。在一张 RTX 4090 D 上全程约 3.5 小时。
 
 ## 怎么跑
 
@@ -36,8 +58,9 @@ bash server.sh --small                 # 用很小的网络走一遍同样的流
 | `act/train.py` | 训练一个策略 |
 | `act/evaluate.py` | 闭环测试，多个同时跑，全部留记录 |
 | `act/score.py` | 成功率、区间、判定 |
-| `act/lock.py`、`results/` | 测试位置和文件指纹，训练前固定 |
+| `act/lock.py`、`results/` | 测试位置和文件指纹，训练前固定；每次测试的结果和汇总表 |
 | `act/server.py`、`server.sh` | 在租来的显卡上跑完整个实验 |
+| `report/` | 独立核对、夹取位置分析、图和动画 |
 | `tests/` | 单元测试，GitHub Actions 在 Linux 和 Windows 上自动跑 |
 
 只有仿真，没有上过真机。代码用 MIT 许可；`assets/` 里的机械臂模型来自 gym-aloha（Apache-2.0）。

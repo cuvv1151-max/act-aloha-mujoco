@@ -1,0 +1,193 @@
+{
+ "files_changed": [],
+ "trials": 9800,
+ "trials_that_differ": [
+  "nocvae-2 171",
+  "script 600",
+  "standard-2 184"
+ ],
+ "largest_shift_of_the_cube_in_metres": 0.0009073156229413293,
+ "verdicts": {
+  "1": {
+   "percent": 95.53,
+   "interval": [
+    94.0,
+    96.87
+   ],
+   "holds": true
+  },
+  "2": {
+   "percent": 59.27,
+   "interval": [
+    55.87,
+    62.6
+   ],
+   "seeds": [
+    70.2,
+    50.4,
+    57.2
+   ],
+   "holds": true
+  },
+  "3": {
+   "percent": -2.13,
+   "interval": [
+    -3.33,
+    -0.87
+   ],
+   "holds": true
+  }
+ },
+ "test": {
+  "standard": {
+   "percent": 95.53,
+   "interval": [
+    94.0,
+    96.87
+   ]
+  },
+  "chunk10": {
+   "percent": 36.27,
+   "interval": [
+    33.07,
+    39.47
+   ]
+  },
+  "nocvae": {
+   "percent": 93.4,
+   "interval": [
+    91.93,
+    94.8
+   ]
+  },
+  "standard25": {
+   "percent": 89.53,
+   "interval": [
+    87.33,
+    91.6
+   ]
+  }
+ },
+ "outside": {
+  "standard": {
+   "percent": 24.5,
+   "interval": [
+    19.33,
+    30.0
+   ]
+  },
+  "chunk10": {
+   "percent": 12.0,
+   "interval": [
+    8.33,
+    16.0
+   ]
+  },
+  "nocvae": {
+   "percent": 22.17,
+   "interval": [
+    17.67,
+    27.0
+   ]
+  },
+  "standard25": {
+   "percent": 14.5,
+   "interval": [
+    10.67,
+    18.67
+   ]
+  }
+ },
+ "verdicts_if_held_at_the_end": {
+  "1": {
+   "percent": 94.33,
+   "interval": [
+    92.8,
+    95.8
+   ],
+   "holds": true
+  },
+  "2": {
+   "percent": 68.13,
+   "interval": [
+    65.13,
+    71.13
+   ],
+   "seeds": [
+    79.4,
+    51.6,
+    73.4
+   ],
+   "holds": true
+  },
+  "3": {
+   "percent": -2.07,
+   "interval": [
+    -3.47,
+    -0.67
+   ],
+   "holds": true
+  }
+ },
+ "test_held": {
+  "standard": {
+   "percent": 94.33,
+   "interval": [
+    92.8,
+    95.8
+   ]
+  },
+  "chunk10": {
+   "percent": 26.2,
+   "interval": [
+    23.6,
+    28.8
+   ]
+  },
+  "nocvae": {
+   "percent": 92.27,
+   "interval": [
+    90.6,
+    93.8
+   ]
+  },
+  "standard25": {
+   "percent": 88.6,
+   "interval": [
+    86.33,
+    90.73
+   ]
+  }
+ },
+ "outside_held": {
+  "standard": {
+   "percent": 21.0,
+   "interval": [
+    16.17,
+    26.17
+   ]
+  },
+  "chunk10": {
+   "percent": 6.67,
+   "interval": [
+    4.17,
+    9.5
+   ]
+  },
+  "nocvae": {
+   "percent": 18.17,
+   "interval": [
+    14.0,
+    22.67
+   ]
+  },
+  "standard25": {
+   "percent": 12.83,
+   "interval": [
+    9.17,
+    16.83
+   ]
+  }
+ },
+ "same_verdicts": true
+}

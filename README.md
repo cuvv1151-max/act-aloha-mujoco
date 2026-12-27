@@ -1,29 +1,50 @@
 # ACT from scratch: two robot arms hand over a cube
 
-[中文](README.zh-CN.md) · [design, fixed before training](plan.md) (Chinese) · [![tests](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml)
+[中文](README.zh-CN.md) · [report](docs/report.md) and [design, fixed before training](plan.md) (Chinese) · [![tests](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml)
 
 Imitation learning in simulation. A policy sees one camera and its own joints, and learns from 50 demonstrations to pick
 up a cube with the right arm and pass it to the left arm. The policy is
 [ACT](https://arxiv.org/abs/2304.13705) (Action Chunking with Transformers), written here in plain PyTorch.
 
-![A scripted demonstration](docs/script.gif)
+![The trained policy](docs/success.gif)
 
-*A scripted demonstration, as used for training. The script knows where the cube is. The policy has to see it.*
+*The trained policy at the first test position, with the picture that it sees on the right. Nobody tells it where the cube is.*
 
-**Status:** the code, the 500 test positions and the rules for the verdicts are fixed. The nine trainings have not run yet,
-so there are no results here.
+## Results
+
+| Policy | Inside the training square, 500 positions | Up to 4 cm outside it, 200 positions |
+|---|---:|---:|
+| **Standard ACT**, 100 steps at a time | **95.5 %** | 24.5 % |
+| Without the CVAE | 93.4 % | 22.2 % |
+| Standard ACT, looks again every 25 steps | 89.5 % | 14.5 % |
+| Control: copies the nearest demonstration | 77.4 % | 10.5 % |
+| 10 steps at a time | 36.3 % | 12.0 % |
+
+Every row but the control is the mean of three seeds. No test position was trained on.
+
+- **Action chunking matters most.** 100 steps at a time beat 10 by 59.3 points (95 % interval 55.9 to 62.7).
+- **The CVAE hardly matters here:** 2.1 points less without it. The demonstrations come from a script, with one way to do the
+  task at each position.
+- **Nearly every failure is a grasp beside the cube.** Inside the square, standard ACT fails only within 2 cm of its edge.
+  Outside, the hand does not follow the cube.
+
+The criteria for three verdicts were fixed before training: ACT learns the task, chunking helps, and the CVAE matters little
+for scripted demonstrations. All three hold, also by a stricter criterion, that the left hand still has the cube at the last
+step. A separate program played all 9,800 recorded trials again and found the same outcome in every one.
+
+![Success of every setting, and where standard ACT succeeds](docs/results.png)
 
 ## What is in it
 
 - **Environment** ([`act/cell.py`](act/cell.py)): the ViperX arms and the task of ACT's simulated cube transfer, on the plain
   `mujoco` package. No dm_control, so it also installs on Windows with Python 3.13. Every episode can be played again
-  exactly from its recorded actions.
-- **Demonstrations** ([`act/demos.py`](act/demos.py)): a script with inverse kinematics. It succeeds at all 860 positions
-  that this project uses.
+  from its recorded actions.
+- **Demonstrations** ([`act/demos.py`](act/demos.py)): a script with inverse kinematics ([animation](docs/script.gif)). It succeeds
+  at all 860 positions that this project uses.
 - **Policy** ([`act/model.py`](act/model.py)): ResNet18, Transformer encoder and decoder, and a CVAE during training.
   51.6 million parameters. A test copies LeRobot's weights into it and gets LeRobot's actions back, to within 1e-5.
-- **Experiment** ([`plan.md`](plan.md)): standard ACT, chunks of 10 instead of 100 steps, and ACT without its CVAE. Three
-  seeds each, 500 test positions.
+- **Experiment** ([`plan.md`](plan.md)): standard ACT, chunks of 10 instead of 100 steps, and ACT without its CVAE, three
+  seeds each. About 3.5 hours on one RTX 4090 D.
 
 ## Run it
 
@@ -44,8 +65,9 @@ bash server.sh --small                 # the same chain with a tiny network, a f
 | `act/train.py` | training one policy |
 | `act/evaluate.py` | closed-loop trials, many at a time, all recorded |
 | `act/score.py` | success rates, intervals, verdicts |
-| `act/lock.py`, `results/` | test positions and fingerprints, fixed before training |
+| `act/lock.py`, `results/` | test positions and fingerprints, fixed before training; the outcome of every trial and the tables |
 | `act/server.py`, `server.sh` | the whole experiment on a rented GPU |
+| `report/` | the separate check, where each hand closes, figures and animations |
 | `tests/` | unit tests, run by GitHub Actions on Linux and Windows |
 
 Simulation only: nothing here has run on a real robot. Code under the MIT licence; the robot models in `assets/` are from

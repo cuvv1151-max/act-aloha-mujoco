@@ -1,0 +1,640 @@
+{
+  "verdicts": {
+    "1 standard ACT succeeds in more than 80 %": {
+      "percent": 95.53,
+      "interval": [
+        94.07,
+        96.93
+      ],
+      "with_seeds": [
+        93.67,
+        97.27
+      ],
+      "seeds": [
+        96.2,
+        94.4,
+        96.0
+      ],
+      "holds": true
+    },
+    "2 100 steps at a time beat 10": {
+      "percent": 59.27,
+      "interval": [
+        55.86,
+        62.67
+      ],
+      "with_seeds": [
+        49.93,
+        69.33
+      ],
+      "seeds": [
+        70.2,
+        50.4,
+        57.2
+      ],
+      "holds": true
+    },
+    "3 leaving out the CVAE changes at most 5 points": {
+      "percent": -2.13,
+      "interval": [
+        -3.4,
+        -0.93
+      ],
+      "with_seeds": [
+        -5.0,
+        0.2
+      ],
+      "seeds": [
+        -1.4,
+        -4.2,
+        -0.8
+      ],
+      "holds": true
+    }
+  },
+  "verdicts_if_held_at_the_end": {
+    "1 standard ACT succeeds in more than 80 %": {
+      "percent": 94.33,
+      "interval": [
+        92.87,
+        95.8
+      ],
+      "with_seeds": [
+        90.87,
+        97.13
+      ],
+      "seeds": [
+        96.0,
+        91.0,
+        96.0
+      ],
+      "holds": true
+    },
+    "2 100 steps at a time beat 10": {
+      "percent": 68.13,
+      "interval": [
+        65.07,
+        71.13
+      ],
+      "with_seeds": [
+        53.13,
+        79.6
+      ],
+      "seeds": [
+        79.4,
+        51.6,
+        73.4
+      ],
+      "holds": true
+    },
+    "3 leaving out the CVAE changes at most 5 points": {
+      "percent": -2.07,
+      "interval": [
+        -3.47,
+        -0.67
+      ],
+      "with_seeds": [
+        -4.07,
+        -0.07
+      ],
+      "seeds": [
+        -2.4,
+        -1.8,
+        -2.0
+      ],
+      "holds": true
+    }
+  },
+  "test": {
+    "standard": {
+      "percent": 95.53,
+      "interval": [
+        94.07,
+        96.93
+      ],
+      "with_seeds": [
+        93.67,
+        97.27
+      ],
+      "seeds": [
+        96.2,
+        94.4,
+        96.0
+      ],
+      "held_at_the_end": {
+        "percent": 94.33,
+        "interval": [
+          92.87,
+          95.8
+        ],
+        "with_seeds": [
+          90.87,
+          97.13
+        ],
+        "seeds": [
+          96.0,
+          91.0,
+          96.0
+        ]
+      },
+      "got_as_far_as": {
+        "0": 6,
+        "1": 8,
+        "2": 53,
+        "3": 0,
+        "4": 1433
+      },
+      "trials": 1500
+    },
+    "chunk10": {
+      "percent": 36.27,
+      "interval": [
+        33.07,
+        39.53
+      ],
+      "with_seeds": [
+        26.8,
+        44.67
+      ],
+      "seeds": [
+        26.0,
+        44.0,
+        38.8
+      ],
+      "held_at_the_end": {
+        "percent": 26.2,
+        "interval": [
+          23.67,
+          28.73
+        ],
+        "with_seeds": [
+          16.67,
+          38.4
+        ],
+        "seeds": [
+          16.6,
+          39.4,
+          22.6
+        ]
+      },
+      "got_as_far_as": {
+        "0": 287,
+        "1": 181,
+        "2": 488,
+        "3": 0,
+        "4": 544
+      },
+      "trials": 1500
+    },
+    "nocvae": {
+      "percent": 93.4,
+      "interval": [
+        91.87,
+        94.8
+      ],
+      "with_seeds": [
+        90.0,
+        96.2
+      ],
+      "seeds": [
+        94.8,
+        90.2,
+        95.2
+      ],
+      "held_at_the_end": {
+        "percent": 92.27,
+        "interval": [
+          90.6,
+          93.8
+        ],
+        "with_seeds": [
+          89.0,
+          95.07
+        ],
+        "seeds": [
+          93.6,
+          89.2,
+          94.0
+        ]
+      },
+      "got_as_far_as": {
+        "0": 12,
+        "1": 43,
+        "2": 44,
+        "3": 0,
+        "4": 1401
+      },
+      "trials": 1500
+    },
+    "standard25": {
+      "percent": 89.53,
+      "interval": [
+        87.33,
+        91.6
+      ],
+      "with_seeds": [
+        86.2,
+        92.6
+      ],
+      "seeds": [
+        89.8,
+        87.0,
+        91.8
+      ],
+      "held_at_the_end": {
+        "percent": 88.6,
+        "interval": [
+          86.33,
+          90.8
+        ],
+        "with_seeds": [
+          85.0,
+          91.8
+        ],
+        "seeds": [
+          89.4,
+          85.6,
+          90.8
+        ]
+      },
+      "got_as_far_as": {
+        "0": 42,
+        "1": 24,
+        "2": 91,
+        "3": 0,
+        "4": 1343
+      },
+      "trials": 1500
+    },
+    "nearest": {
+      "percent": 77.4,
+      "interval": [
+        73.6,
+        81.0
+      ],
+      "with_seeds": [
+        73.6,
+        81.0
+      ],
+      "seeds": [
+        77.4
+      ],
+      "held_at_the_end": {
+        "percent": 73.0,
+        "interval": [
+          69.2,
+          76.8
+        ],
+        "with_seeds": [
+          69.2,
+          76.8
+        ],
+        "seeds": [
+          73.0
+        ]
+      },
+      "got_as_far_as": {
+        "0": 22,
+        "1": 55,
+        "2": 36,
+        "3": 0,
+        "4": 387
+      },
+      "trials": 500
+    },
+    "script": {
+      "percent": 100.0,
+      "interval": [
+        100.0,
+        100.0
+      ],
+      "with_seeds": [
+        100.0,
+        100.0
+      ],
+      "seeds": [
+        100.0
+      ],
+      "held_at_the_end": {
+        "percent": 100.0,
+        "interval": [
+          100.0,
+          100.0
+        ],
+        "with_seeds": [
+          100.0,
+          100.0
+        ],
+        "seeds": [
+          100.0
+        ]
+      },
+      "got_as_far_as": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 500
+      },
+      "trials": 500
+    },
+    "standard minus nearest": {
+      "percent": 18.13,
+      "interval": [
+        14.73,
+        21.53
+      ],
+      "with_seeds": [
+        14.73,
+        21.67
+      ],
+      "seeds": [
+        18.8,
+        17.0,
+        18.6
+      ],
+      "held_at_the_end": {
+        "percent": 21.33,
+        "interval": [
+          17.87,
+          24.87
+        ],
+        "with_seeds": [
+          16.87,
+          25.73
+        ],
+        "seeds": [
+          23.0,
+          18.0,
+          23.0
+        ]
+      }
+    }
+  },
+  "outside": {
+    "standard": {
+      "percent": 24.5,
+      "interval": [
+        19.17,
+        29.83
+      ],
+      "with_seeds": [
+        18.17,
+        31.5
+      ],
+      "seeds": [
+        29.0,
+        22.0,
+        22.5
+      ],
+      "held_at_the_end": {
+        "percent": 21.0,
+        "interval": [
+          16.0,
+          26.17
+        ],
+        "with_seeds": [
+          15.0,
+          27.83
+        ],
+        "seeds": [
+          25.5,
+          19.5,
+          18.0
+        ]
+      },
+      "got_as_far_as": {
+        "0": 270,
+        "1": 93,
+        "2": 90,
+        "3": 0,
+        "4": 147
+      },
+      "trials": 600
+    },
+    "chunk10": {
+      "percent": 12.0,
+      "interval": [
+        8.33,
+        15.83
+      ],
+      "with_seeds": [
+        8.0,
+        16.5
+      ],
+      "seeds": [
+        11.0,
+        11.5,
+        13.5
+      ],
+      "held_at_the_end": {
+        "percent": 6.67,
+        "interval": [
+          4.17,
+          9.33
+        ],
+        "with_seeds": [
+          3.5,
+          10.67
+        ],
+        "seeds": [
+          4.5,
+          9.0,
+          6.5
+        ]
+      },
+      "got_as_far_as": {
+        "0": 378,
+        "1": 77,
+        "2": 73,
+        "3": 0,
+        "4": 72
+      },
+      "trials": 600
+    },
+    "nocvae": {
+      "percent": 22.17,
+      "interval": [
+        17.5,
+        27.0
+      ],
+      "with_seeds": [
+        15.5,
+        29.67
+      ],
+      "seeds": [
+        18.0,
+        28.0,
+        20.5
+      ],
+      "held_at_the_end": {
+        "percent": 18.17,
+        "interval": [
+          13.83,
+          22.67
+        ],
+        "with_seeds": [
+          11.5,
+          26.17
+        ],
+        "seeds": [
+          15.0,
+          25.0,
+          14.5
+        ]
+      },
+      "got_as_far_as": {
+        "0": 288,
+        "1": 108,
+        "2": 71,
+        "3": 0,
+        "4": 133
+      },
+      "trials": 600
+    },
+    "standard25": {
+      "percent": 14.5,
+      "interval": [
+        10.5,
+        18.67
+      ],
+      "with_seeds": [
+        8.0,
+        22.5
+      ],
+      "seeds": [
+        22.0,
+        11.5,
+        10.0
+      ],
+      "held_at_the_end": {
+        "percent": 12.83,
+        "interval": [
+          9.0,
+          16.83
+        ],
+        "with_seeds": [
+          6.67,
+          20.5
+        ],
+        "seeds": [
+          20.0,
+          9.5,
+          9.0
+        ]
+      },
+      "got_as_far_as": {
+        "0": 317,
+        "1": 84,
+        "2": 112,
+        "3": 0,
+        "4": 87
+      },
+      "trials": 600
+    },
+    "nearest": {
+      "percent": 10.5,
+      "interval": [
+        6.5,
+        15.0
+      ],
+      "with_seeds": [
+        6.5,
+        15.0
+      ],
+      "seeds": [
+        10.5
+      ],
+      "held_at_the_end": {
+        "percent": 9.5,
+        "interval": [
+          5.5,
+          13.5
+        ],
+        "with_seeds": [
+          5.5,
+          13.5
+        ],
+        "seeds": [
+          9.5
+        ]
+      },
+      "got_as_far_as": {
+        "0": 107,
+        "1": 45,
+        "2": 27,
+        "3": 0,
+        "4": 21
+      },
+      "trials": 200
+    },
+    "script": {
+      "percent": 100.0,
+      "interval": [
+        100.0,
+        100.0
+      ],
+      "with_seeds": [
+        100.0,
+        100.0
+      ],
+      "seeds": [
+        100.0
+      ],
+      "held_at_the_end": {
+        "percent": 100.0,
+        "interval": [
+          100.0,
+          100.0
+        ],
+        "with_seeds": [
+          100.0,
+          100.0
+        ],
+        "seeds": [
+          100.0
+        ]
+      },
+      "got_as_far_as": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 200
+      },
+      "trials": 200
+    },
+    "standard minus nearest": {
+      "percent": 14.0,
+      "interval": [
+        10.0,
+        18.0
+      ],
+      "with_seeds": [
+        8.83,
+        20.17
+      ],
+      "seeds": [
+        18.5,
+        11.5,
+        12.0
+      ],
+      "held_at_the_end": {
+        "percent": 11.5,
+        "interval": [
+          7.83,
+          15.33
+        ],
+        "with_seeds": [
+          6.5,
+          17.33
+        ],
+        "seeds": [
+          16.0,
+          10.0,
+          8.5
+        ]
+      }
+    }
+  }
+}
