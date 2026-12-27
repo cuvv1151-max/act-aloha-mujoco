@@ -45,7 +45,7 @@ def bootstrap():
     say("1/6 准备环境")
     program = install.main(HOME)
     env = dict(install.own(HOME), ACT_HOME=str(ROOT), PYTHONPATH=str(ROOT), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", COLCON_LOG_LEVEL="40",
-               ROS_LOG_DIR=str(HOME/"log"), ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST",  # the nodes talk only on this computer
+               PYTHONFAULTHANDLER="1", ROS_LOG_DIR=str(HOME/"log"), ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST",  # the nodes talk only on this computer
                MKL_CBWR="AUTO")                                     # the same input gives the same output
     inside = [program, "run", "-p", HOME/"env"]
     place = HOME/"ws"
@@ -306,12 +306,13 @@ class Experiment:
     # ------------------------------------------------------------ helpers
 
     def launch(self, title, log, begin, count, seed=0, part="test", loud=False, **options):
-        """The nodes and count trials. What is missing afterwards is tried again, up to four times."""
+        """The nodes and count trials. What is missing afterwards is tried again, until five times in a row nothing has been added."""
         missing = lambda: [i for i in range(begin, begin+count) if not (log/f"{part}-{i:03d}.npz").exists()]
         log.mkdir(parents=True, exist_ok=True)
-        for attempt in range(5):
-            if not (todo := missing()):
-                return
+        vain, lines = 0, []
+        while todo := missing():
+            if vain == 5:
+                raise SystemExit(f"{title} 没有跑完。重新粘贴一次会接着跑；还不行就把下面的内容发给我。\n{''.join(lines[-25:])}")
             self.clear()
             say(f"  {title}：还有 {len(todo)} 次")
             command = [shutil.which("ros2") or "ros2", "launch", "act_bringup", "handover.launch.py", f"weights:={Path(self.weights[seed]).as_posix()}", f"log:={log.as_posix()}",
@@ -336,8 +337,7 @@ class Experiment:
                     process.stdout.close()
                 if "[run.py]" in "".join(lines[-1:]):
                     keep.write(lines[-1])
-        if missing():
-            raise SystemExit(f"{title} 没有跑完。重新粘贴一次会接着跑；还不行就把下面的内容发给我。\n{''.join(lines[-25:])}")
+            vain = vain+1 if len(missing()) == len(todo) else 0
 
     @staticmethod
     def follow(stream, keep, lines, loud):
