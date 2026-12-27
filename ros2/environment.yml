@@ -1,5 +1,5 @@
-# ROS 2 Jazzy from RoboStack, for Linux and Windows, without administrator rights:
-#     micromamba create -p FOLDER -f ros2/environment.yml        or        python ros2/install.py FOLDER
+# ROS 2 Jazzy from RoboStack, for Linux and Windows, without administrator rights:   python ros2/install.py FOLDER
+# On Windows that program adds vc14_runtime=14.44 and says why.
 channels:
   - conda-forge
   - robostack-jazzy
