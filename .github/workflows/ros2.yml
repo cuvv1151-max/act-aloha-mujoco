@@ -1,0 +1,31 @@
+name: ros2
+on:
+  push:
+    paths: ["ros2/**", "act/**", ".github/workflows/ros2.yml"]
+  pull_request:
+    paths: ["ros2/**", "act/**", ".github/workflows/ros2.yml"]
+jobs:
+  nodes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libgl1-mesa-dri
+          echo MUJOCO_GL=egl >> $GITHUB_ENV
+      - name: install ROS 2, build the packages, test the nodes
+        run: python ros2/study/run.py --test
+      - name: the whole experiment, small
+        run: python ros2/study/run.py --small ${{ runner.os == 'Windows' && '--blank' || '' }}
+      - if: failure()
+        shell: bash
+        run: tail -n 200 ros2/out-small/nodes.log

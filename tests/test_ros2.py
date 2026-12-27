@@ -1,0 +1,137 @@
+"""The logic of the ROS 2 nodes, without ROS."""
+import json
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+import ros2.study  # noqa: F401 - makes the two modules below importable
+from act import demos
+from act.cell import STEPS, Cell
+from act_policy.schedule import Schedule
+from aloha_sim.plans import Plans
+from ros2.study import late, lock
+
+from .tools import draws
+
+
+class PlansTest(unittest.TestCase):
+    def test_rest_then_plan_then_hold(self):
+        plans = Plans("rest")
+        self.assertEqual(plans.at(5), ("rest", -1))
+        self.assertTrue(plans.finished(5))
+        self.assertTrue(plans.add(10, "abc", 6))
+        self.assertEqual([plans.at(s)[0] for s in (9, 10, 11, 12, 13, 50)], ["rest", "a", "b", "c", "c", "c"])
+        self.assertEqual([plans.finished(s) for s in (12, 13)], [False, True])
+
+    def test_steps_that_have_gone_by_are_left_out(self):
+        plans = Plans("rest")
+        plans.add(0, "abcdef", 0)
+        plans.add(3, "DEFGHI", 5)                                              # belongs to step 3, comes at step 5
+        self.assertEqual("".join(plans.at(s)[0] for s in range(5, 9)), "FGHI")
+        self.assertFalse(plans.add(0, "abcde", 9))                             # nothing is left of this one
+        self.assertEqual(plans.at(9), ("I", 3))
+
+    def test_the_old_plan_goes_on_until_the_new_one_begins(self):
+        plans = Plans("rest")
+        plans.add(0, "abcdef", 0)
+        plans.add(4, "XYZ", 2)
+        self.assertEqual("".join(plans.at(s)[0] for s in range(2, 7)), "cdXYZ")
+        plans.clear()
+        self.assertEqual(plans.at(5), ("rest", -1))
+
+
+class ScheduleTest(unittest.TestCase):
+    def follow(self, lead, stamped, late, total=400):
+        """The step of the task that the arms carry out at every step of a trial."""
+        schedule, plans, step, coming, done = Schedule(0, lead, stamped, total), Plans(None), 0, None, []
+        while schedule.next is not None or coming or not plans.finished(step):
+            if coming and step == coming[0]+late:
+                seen, coming = coming[0], None
+                before = max((d for d in done[:seen] if d is not None), default=-1)+1
+                task = done[seen] if seen < len(done) and done[seen] is not None else before       # what a perfect policy sees there
+                keep, first = schedule.plan(seen, step, 100)
+                plans.add(step if first is None else first, list(range(task, task+keep)), step)
+            if not coming and schedule.next is not None and step >= schedule.next:
+                coming = (step,)
+                if late == 0:
+                    continue
+            action, _ = plans.at(step)
+            done.append(None if plans.finished(step) else action)
+            step += 1
+        return done
+
+    def test_no_delay(self):
+        for lead in (0, 25):
+            self.assertEqual(self.follow(lead, True, 0), list(range(400)))
+
+    def test_wait(self):
+        done = self.follow(0, True, 7)
+        self.assertEqual(len(done), 400+4*7)
+        self.assertEqual([d for d in done if d is not None], list(range(400)))
+
+    def test_ahead(self):
+        for late in (1, 10, 25):                                               # no step twice, none left out, one pause at the start
+            done = self.follow(25, True, late)
+            self.assertEqual(done, [None]*late+list(range(400)))
+
+    def test_ahead_when_the_answer_takes_longer_than_planned(self):
+        done = self.follow(25, True, 40)
+        self.assertEqual([d for d in done if d is not None], list(range(400)))
+        pauses = [i for i, d in enumerate(done) if d is None]
+        self.assertEqual(len(pauses), 40+15*4)                                 # 15 steps of standing still after each plan but the last
+
+    def test_rewind_repeats_what_was_done(self):
+        done = self.follow(25, False, 25)
+        self.assertEqual(done[25:125], list(range(100)))
+        self.assertEqual(done[125:128], [75, 76, 77])                          # back by 25 steps
+        self.assertEqual(done[-1], 399)
+
+
+class LateTest(unittest.TestCase):
+    @draws
+    def test_a_perfect_policy_hands_over_in_time(self):
+        """A policy that knows the script: late answers do no harm unless the robot starts them from the beginning."""
+        import torch
+        cube = (.1, .5)
+        moves = demos.script(Cell().model, cube)[0]
+
+        class Script(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.at, self.steps = torch.nn.Parameter(torch.zeros(1)), []
+
+            def act(self, image, joints):
+                step = self.steps.pop(0)
+                rows = np.concatenate([moves[step:step+100], np.repeat(moves[-1:], max(0, step+100-STEPS), 0)])
+                return torch.tensor(rows*1e-4)[None]
+
+        with late.crew(1, (60, 80, 256)) as pool:
+            for way, delay, steps, length in (("none", 0, (0, 100, 200, 300), 450), ("ahead", 25, (0, 75, 150, 225, 300), 475), ("wait", 25, (0, 100, 200, 300), 550),
+                                              ("ahead", 50, (0, 50, 100, 150, 200, 250, 300), 500)):
+                model = Script()
+                model.steps = list(steps)
+                found = late.rollout(model, [cube], way, delay, pool)
+                self.assertEqual(found["stages"].shape, (1, length))
+                self.assertEqual(found["stages"][0, -1], 4, (way, delay))
+                self.assertEqual(model.steps, [])
+
+    def test_lock_covers_the_nodes(self):
+        names = lock.files()
+        for name in ("ros2/src/aloha_sim/aloha_sim/robot.py", "ros2/src/act_policy/act_policy/schedule.py", "ros2/src/act_bringup/launch/handover.launch.py",
+                     "ros2/study/positions.json", "ros2/study/score.py"):
+            self.assertIn(name, names)
+        if lock.STORE.exists():
+            self.assertEqual(lock.check(), [])
+
+    def test_positions_are_new(self):
+        old = json.loads(Path(lock.ROOT/"results"/"positions.json").read_text())
+        new = json.loads(Path(lock.HERE/"positions.json").read_text())["test"]
+        taken = {tuple(p) for part in old.values() for p in part}
+        self.assertEqual(len({tuple(p) for p in new}), 500)
+        self.assertFalse(taken & {tuple(p) for p in new})
+        self.assertTrue(all(0 <= x <= .2 and .4 <= y <= .6 for x, y in new))
+
+
+if __name__ == "__main__":
+    unittest.main()

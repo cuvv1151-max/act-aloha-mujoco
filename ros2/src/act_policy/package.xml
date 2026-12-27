@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>act_policy</name>
+  <version>0.1.0</version>
+  <description>ACT as a ROS 2 node: pictures and joints in, joint trajectories out</description>
+  <maintainer email="cuvv1151@gmail.com">Guitong Li</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>aloha_sim</exec_depend>
+  <exec_depend>message_filters</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>trajectory_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

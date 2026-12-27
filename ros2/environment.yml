@@ -1,0 +1,22 @@
+# ROS 2 Jazzy from RoboStack, for Linux and Windows, without administrator rights:
+#     micromamba create -p FOLDER -f ros2/environment.yml        or        python ros2/install.py FOLDER
+channels:
+  - conda-forge
+  - robostack-jazzy
+dependencies:
+  - python=3.12
+  - ros-jazzy-ros-core
+  - ros-jazzy-message-filters
+  - ros-jazzy-diagnostic-msgs
+  - ros-jazzy-trajectory-msgs
+  - ros-jazzy-ros2bag
+  - ros-jazzy-rosbag2-storage-mcap
+  - colcon-common-extensions
+  - pytorch-cpu=2.15
+  - numpy
+  - pillow
+  - safetensors
+  - psutil
+  - pip
+  - pip:
+      - mujoco==4.2.0
