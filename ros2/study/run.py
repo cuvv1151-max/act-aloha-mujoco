@@ -1,18 +1,22 @@
 """The whole experiment of ros2/plan.md on one computer.
 
-    python ros2/study/run.py                # install ROS 2 if need be, then everything
-    python ros2/study/run.py --small        # the same chain with a tiny network and few trials
-    python ros2/study/run.py --small --blank        # and without drawing, for computers that cannot
-    python ros2/study/run.py --test         # the tests of the nodes
+    python ros2/study/run.py                    # install ROS 2 if need be, then everything
+    python ros2/study/run.py --show             # a window in which the arms hand the cube over five times
+    python ros2/study/run.py --shell            # a prompt that knows ROS 2 and the three packages: ros2 topic list
+    python ros2/study/run.py --test             # the tests of the nodes
+    python ros2/study/run.py --small            # the whole chain with a tiny network and few trials
+    python ros2/study/run.py --small --blank    # and without drawing, for computers that cannot
 
 Any Python 3 can start it. Finished parts are skipped, so the same command goes on after an interruption.
 """
 import argparse
+import contextlib
 import ctypes
 import json
 import os
 import platform
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -21,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 HOME = Path(os.environ.get("ACT_ROS2", Path.home()/"act-ros2"))                # short, because paths on Windows are limited
 WINDOWS = sys.platform == "win32"
-SEEDS, LEAD, LIVE = (0, 1, 2), 25, 300
+SEEDS, LEAD, LIVE, LENGTH = (0, 1, 2), 25, 300, 500                # LENGTH: steps of a trial in real time, 400 of them for the task
 
 
 def say(text):
@@ -32,6 +36,11 @@ def bootstrap():
     """Install ROS 2, build the three packages, and start this file again inside that environment."""
     sys.path.insert(0, str(ROOT/"ros2"))
     import install
+    alone, shell = socket.socket(), "--shell" in sys.argv
+    try:
+        alone.bind(("127.0.0.1", 47117 if not shell else 0))        # held until the end: two runs at a time would disturb each other
+    except OSError:
+        raise SystemExit("另一个窗口里还在跑，等它结束以后再贴。") from None
     say("1/6 准备环境")
     program = install.main(HOME)
     env = dict(install.own(HOME), ACT_HOME=str(ROOT), PYTHONPATH=str(ROOT), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", COLCON_LOG_LEVEL="40",
@@ -39,11 +48,12 @@ def bootstrap():
     env.pop("PYTHONHOME", None)
     inside = [program, "run", "-p", HOME/"env"]
     place = HOME/"ws"
-    shutil.rmtree(place, ignore_errors=True)
-    shutil.copytree(ROOT/"ros2"/"src", place/"src", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)      # colcon cannot build across two drives
-    built = subprocess.run([*inside, "colcon", "build", "--merge-install"], env=env, cwd=place, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if built.returncode:
-        raise SystemExit(f"三个 ROS 2 包没有编译成功，把下面的内容发给我：\n{built.stdout[-1500:]}\n{built.stderr[-3000:]}")
+    if not shell or not (place/"install").exists():
+        shutil.rmtree(place, ignore_errors=True)
+        shutil.copytree(ROOT/"ros2"/"src", place/"src", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)  # colcon cannot build across two drives
+        built = subprocess.run([*inside, "colcon", "build", "--merge-install"], env=env, cwd=place, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if built.returncode:
+            raise SystemExit(f"三个 ROS 2 包没有编译成功，把下面的内容发给我：\n{built.stdout[-1500:]}\n{built.stderr[-3000:]}")
     # the workspace adds its folders to the environment by a script of its own; what it changes is read back
     show = "import json, os; print('@@'+json.dumps(dict(os.environ)))"
     if WINDOWS:
@@ -58,13 +68,15 @@ def bootstrap():
     env = json.loads(line[0][2:])
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT), *(p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p and p != str(ROOT))])
     python = shutil.which("python", path=env["PATH"])
-    raise SystemExit(subprocess.run([python, "-m", "ros2.study.run", "--inside", *sys.argv[1:]], env=env, cwd=ROOT).returncode)
+    command = ["cmd" if WINDOWS else "bash"] if shell else [python, "-m", "ros2.study.run", "--inside", *sys.argv[1:]]
+    raise SystemExit(subprocess.run(command, env=env, cwd=ROOT).returncode)
 
 
 class Experiment:
-    def __init__(self, small, blank):
-        self.small, self.blank = small, blank
-        self.out = ROOT/"ros2"/("out-small" if small else "out")
+    def __init__(self, small=False, blank=False, one=False, out="out"):
+        self.small, self.blank, self.one = small, blank, one
+        self.out = ROOT/"ros2"/("out-small" if small else out)
+        self.nets = self.out/"weights" if small else HOME/"weights"
         self.places = ROOT/"ros2"/"study"/"positions.json", ROOT/"results"/"positions.json"
         self.archive = ROOT/("ros2_small.zip" if small else "ros2_results.zip")
         self.picture = ["height:=60", "width:=80", "shadows:=256", "camera_every:=4"] if small else []
@@ -84,14 +96,26 @@ class Experiment:
 
     # ------------------------------------------------------------ the steps
 
+    def begin(self):
+        import torch
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.torch, self.cores = torch, os.cpu_count()
+
+    def show(self):
+        """Five development positions in a window, at the pace of a real robot."""
+        shutil.rmtree(self.out, ignore_errors=True)
+        self.begin()
+        self.weights = self.find(only=[0])
+        self.threads = self.speed()
+        self.launch("双臂交接", self.out/"trials", 0, 5, part="dev", loud=True, realtime="true", lead=LEAD, length=LENGTH, viewer="true")
+
     def check(self):
         from ros2.study import lock
         if not self.small and (changed := lock.check()):
             raise SystemExit(f"这些文件和锁定时不一致，先不要跑，把这行发给我：{', '.join(changed)}")
         import mujoco
         import torch
-        self.out.mkdir(parents=True, exist_ok=True)
-        self.torch, self.cores = torch, os.cpu_count()
+        self.begin()
         self.weights = self.find()
         if not self.small and not plugged():
             raise SystemExit("没有插电源，量出来的时间不能用。请插上电源，再重新粘贴一次。")
@@ -106,10 +130,12 @@ class Experiment:
                        ros=os.environ.get("ROS_DISTRO"), renderer=device, threads=self.threads, seeds=sorted(self.weights))
         say(f"  {machine['processor']}，{self.cores} 核；画面：{device}")
         say(f"  策略用 {self.threads} 个线程；权重：种子 {'、'.join(map(str, machine['seeds']))}")
+        if not self.small:
+            say(f"  预计：先约 75 分钟，这段时间不要用电脑；之后约 {26000*len(self.weights)*self.pace*1.3/3600:.1f} 小时，可以正常用")
         (self.out/"machine.json").write_text(json.dumps(machine, indent=1, ensure_ascii=False)+"\n", encoding="utf-8")
         self.rehearse()
 
-    def find(self):
+    def find(self, only=None):
         """{seed: weights}. Every file has to act as the network of that seed did on the server."""
         import io
         import zipfile
@@ -119,7 +145,7 @@ class Experiment:
 
         from act.model import ACT, Config
         from act.train import load
-        folder, found = self.out/"weights", {}
+        folder, found = self.nets, {}
         folder.mkdir(exist_ok=True)
         if self.small:
             self.torch.manual_seed(0)
@@ -133,28 +159,47 @@ class Experiment:
             if not (folder/"standard-0.pt").exists():
                 (folder/"part").write_bytes(z.read("runs/standard-0/step40000.pt"))
                 (folder/"part").replace(folder/"standard-0.pt")
+            for seed in SEEDS[1:]:                                  # where the browser may have put them
+                for place in (ROOT, Path.home()/"Downloads"):
+                    if not (folder/f"standard-{seed}.pt").exists() and (place/f"standard-{seed}.pt").exists():
+                        shutil.copyfile(place/f"standard-{seed}.pt", folder/"part")
+                        (folder/"part").replace(folder/f"standard-{seed}.pt")
+            there = [seed for seed in SEEDS if (folder/f"standard-{seed}.pt").exists()]
+            chosen = self.out/"seeds.json"
+            if only:
+                there = only
+            elif chosen.exists():                                   # the first start decides, not what has come out since
+                there = json.loads(chosen.read_text())
+            elif self.one:
+                there = [0]
+            elif there != list(SEEDS):
+                raise SystemExit("没有找到 standard-1.pt 和 standard-2.pt。把它们放进「下载」或 act-aloha-mujoco 文件夹，再重新粘贴一次。\n"
+                                 "服务器已经释放、拿不到了，就在命令最后加上 --one-seed，只用种子 0。")
+            records = {}
             for seed in SEEDS:
-                path = folder/"standard-0.pt" if seed == 0 else ROOT/f"standard-{seed}.pt"
-                if not path.exists():
-                    continue
-                if not (folder/f"seen-{seed}").exists():
-                    with z.open(f"records/standard-{seed}.npz") as f, np.load(io.BytesIO(f.read())) as record:
-                        cubes, actions = record["cubes"][:3], record["actions"][:3, :100]
-                    from act.cell import Cell, whole
-                    cell, model, apart = Cell(), load(path), 0
-                    for cube, theirs in zip(cubes, actions):
-                        joints = cell.reset(tuple(cube))
-                        mine = whole(model.act(self.torch.from_numpy(cell.image()[None]), self.torch.from_numpy(joints[None]).float())[0].numpy())
-                        apart = max(apart, int(np.abs(mine.astype(int)-theirs)[:, [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]].max()))
-                    cell.close()
-                    if apart > 300:                                 # 0.03 rad; another seed is ten times as far away
-                        raise SystemExit(f"{path.name} 不是种子 {seed} 的权重（动作相差 {apart/1e4:.2f} 弧度）。把它移走，或者换成对的文件，再重新粘贴一次。")
-                    (folder/f"seen-{seed}").write_text(str(apart))
-                found[seed] = path
+                with np.load(io.BytesIO(z.read(f"records/standard-{seed}.npz"))) as record:
+                    records[seed] = record["cubes"][:3], record["actions"][:3, :100].astype(int)
+        from act.cell import Cell, whole
+        arms = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]
+        for seed in there:
+            path, known = folder/f"standard-{seed}.pt", folder/f"seen-{seed}.json"
+            if not known.exists():
+                cell, model, mine = Cell(), load(path), []
+                for cube in records[0][0]:
+                    joints = cell.reset(tuple(cube))
+                    mine.append(whole(model.act(self.torch.from_numpy(cell.image()[None]), self.torch.from_numpy(joints[None]).float())[0].numpy()).astype(int))
+                cell.close()
+                apart = {k: int(np.abs(np.array(mine)-theirs)[..., arms].max()) for k, (_, theirs) in records.items()}
+                if min(apart, key=apart.get) != seed or apart[seed] > 150:       # its own record: about 0.002 rad away; that of another seed: 0.03 to 0.05
+                    raise SystemExit(f"standard-{seed}.pt 不是种子 {seed} 的权重：动作和服务器上记下的相差 {apart[seed]/1e4:.3f} 弧度。换成对的文件，再重新粘贴一次。")
+                known.write_text(json.dumps(apart))
+            found[seed] = path
+        if not only:
+            chosen.write_text(json.dumps(there))
         return found
 
     def speed(self):
-        """The number of threads with which the network answers fastest."""
+        """The number of threads with which the network answers fastest, and how long ten pictures at once take."""
         import numpy as np
 
         from act.train import load
@@ -171,25 +216,30 @@ class Experiment:
                     model.act(image, joints)
                     spent.append(time.perf_counter()-start)
                 found[threads] = round(1000*float(np.median(spent[5:])), 1)
-            stored.write_text(json.dumps(found))
-        found = {int(k): v for k, v in json.loads(stored.read_text()).items()}
+            self.torch.set_num_threads(min(found, key=found.get))
+            start = time.perf_counter()
+            for _ in range(3):
+                model.act(image.repeat(10, 1, 1, 1), joints.repeat(10, 1))
+            stored.write_text(json.dumps(dict(alone=found, ten_at_once=round((time.perf_counter()-start)/30, 4))))
+        stored = json.loads(stored.read_text())
+        found, self.pace = {int(k): v for k, v in stored["alone"].items()}, stored["ten_at_once"]
         say("  策略想一次要：" + "，".join(f"{k} 个线程 {v:.0f} 毫秒" for k, v in found.items()))
         return min(found, key=found.get)
 
     def rehearse(self):
         """Two trials in real time and one in step on development positions: a problem shows now and not in an hour."""
-        import numpy as np
+        from ros2.study import score
         if (self.out/"rehearsed").exists():
             return
         place = self.out/"rehearsal"
         shutil.rmtree(place, ignore_errors=True)
-        self.launch("试跑，实时", place/"live", 0, 2, part="dev", realtime="true", lead=LEAD, length=450 if not self.small else 120)
+        self.launch("试跑，实时", place/"live", 0, 2, part="dev", realtime="true", lead=LEAD, length=120 if self.small else LENGTH)
         self.launch("试跑，逐步同步", place/"same", 0, 1, part="dev", realtime="false", length=400)
-        with np.load(place/"live"/"dev-001.npz") as f:
-            gap = float(np.median(np.diff(f["when"])))/1e6
+        found = score.times(*score.live_trials(place/"live"))
+        gap, whole = found["from_step_to_step"]["p50"], found["whole"]["p50"]
         if not 19 < gap < 21 and not self.small:
             raise SystemExit(f"每一步应该是 20 毫秒，实际是 {gap:.1f} 毫秒。先不要跑，把这行发给我。")
-        say(f"  试跑通过：每一步 {gap:.2f} 毫秒")
+        say(f"  试跑通过：每一步 {gap:.2f} 毫秒；从拍下画面到手臂按新动作走，{whole:.0f} 毫秒")
         (self.out/"rehearsed").write_text("")
 
     def same(self):
@@ -202,10 +252,10 @@ class Experiment:
 
     def live(self):
         seeds, whole = sorted(self.weights), 3 if self.small else LIVE
-        share, length = whole//len(seeds), 120 if self.small else 450
+        share, length = whole//len(seeds), 120 if self.small else LENGTH
         for k, seed in enumerate(seeds):
             self.launch(f"边做边想，种子 {seed}", self.out/"live"/f"ahead-{seed}", k*share, share, seed, realtime="true", lead=LEAD, length=length)
-        self.launch("停下来等，种子 0", self.out/"live"/"wait-0", 0, 1 if self.small else 100, realtime="true", lead=0, length=120 if self.small else 500)
+        self.launch("停下来等，种子 0", self.out/"live"/"wait-0", 0, 1 if self.small else 100, realtime="true", lead=0, length=length)
 
     def late(self):
         if self.blank:
@@ -213,7 +263,8 @@ class Experiment:
         from ros2.study.score import CASES
         for seed, weights in sorted(self.weights.items()):
             place = self.out/"late"/f"standard-{seed}"
-            command = [sys.executable, "-m", "ros2.study.late", weights, place, "--part", "test", "--workers", max(2, min(self.cores, 12)), "--ways", *(f"{w}:{n}" for w, n in CASES)]
+            command = [sys.executable, "-m", "ros2.study.late", weights, place, "--part", "test", "--workers", max(2, min(self.cores, 8)), "--threads", self.threads,
+                       "--ways", *(f"{w}:{n}" for w, n in CASES)]
             if self.small:
                 command += ["--small"]
             say(f"  种子 {seed}")
@@ -228,7 +279,7 @@ class Experiment:
             found = score.main(self.out)
             for name, v in found["verdicts"].items():
                 say(f"  {'成立  ' if v['holds'] else '不成立'}  {name}  "+(f"{v['percent']} {v['interval']}" if "percent" in v else f"{v['numbers_that_differ']} 个不同"))
-        files = [f for f in sorted(self.out.rglob("*")) if f.is_file() and f.suffix in (".json", ".npz", ".csv", ".log") and "weights" not in f.parts and "rehearsal" not in f.parts]
+        files = [f for f in sorted(self.out.rglob("*")) if f.is_file() and f.suffix in (".json", ".npz", ".csv", ".log") and not {"weights", "rehearsal"} & {*f.parts}]
         part, prints = self.archive.with_name(self.archive.name+".part"), {}
         with zipfile.ZipFile(part, "w", zipfile.ZIP_STORED) as z:
             for f in files:
@@ -241,13 +292,14 @@ class Experiment:
 
     # ------------------------------------------------------------ helpers
 
-    def launch(self, title, log, begin, count, seed=0, part="test", **options):
+    def launch(self, title, log, begin, count, seed=0, part="test", loud=False, **options):
         """The nodes and count trials. What is missing afterwards is tried again, twice at most."""
         missing = lambda: [i for i in range(begin, begin+count) if not (log/f"{part}-{i:03d}.npz").exists()]
         log.mkdir(parents=True, exist_ok=True)
         for attempt in range(3):
             if not (todo := missing()):
                 return
+            self.clear()
             say(f"  {title}：还有 {len(todo)} 次")
             command = [shutil.which("ros2") or "ros2", "launch", "act_bringup", "handover.launch.py", f"weights:={Path(self.weights[seed]).as_posix()}", f"log:={log.as_posix()}",
                        f"positions:={self.places[part == 'dev'].as_posix()}", f"part:={part}", f"begin:={begin}", f"count:={count}", f"threads:={self.threads}",
@@ -257,11 +309,24 @@ class Experiment:
                 for line in process.stdout:
                     keep.write(line)
                     tail = [*tail[-25:], line]
-                    if "to go)" in line and time.time()-told > 60:
+                    if "to go)" in line and (loud or time.time()-told > 60):
                         told = time.time()
                         say(f"    {line.rsplit(': ', 1)[-1].strip()}")
         if missing():
             raise SystemExit(f"{title} 没有跑完。重新粘贴一次会接着跑；还不行就把下面的内容发给我。\n{''.join(tail)}")
+
+
+    @staticmethod
+    def clear():
+        """End nodes that an interrupted run has left behind. They run from the workspace, which nothing else uses."""
+        import psutil
+        mine, found = str(HOME/"ws"/"install").lower(), []
+        for p in psutil.process_iter(["cmdline"]):
+            if mine in " ".join(p.info["cmdline"] or ()).lower():
+                with contextlib.suppress(psutil.Error):
+                    p.kill()
+                    found.append(p)
+        psutil.wait_procs(found, timeout=10)
 
 
 def plugged():
@@ -292,13 +357,18 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--small", action="store_true")
     p.add_argument("--blank", action="store_true")
+    p.add_argument("--one-seed", action="store_true", help="when the weights of the seeds 1 and 2 cannot be had")
+    p.add_argument("--show", action="store_true")
+    p.add_argument("--shell", action="store_true")
     p.add_argument("--test", action="store_true")
     p.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     a = p.parse_args()
-    if a.inside and a.test:
-        raise SystemExit(subprocess.run([sys.executable, "-m", "unittest", "-v", "ros2.study.test_nodes"], cwd=ROOT).returncode)
-    elif a.inside:
-        awake()
-        Experiment(a.small, a.blank).run()
-    else:
+    if not a.inside:
         bootstrap()
+    elif a.test:
+        raise SystemExit(subprocess.run([sys.executable, "-m", "unittest", "-v", "ros2.study.test_nodes"], cwd=ROOT).returncode)
+    elif a.show:
+        Experiment(out="out-show").show()
+    else:
+        awake()
+        Experiment(a.small, a.blank, a.one_seed).run()

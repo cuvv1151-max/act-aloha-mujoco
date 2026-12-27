@@ -17,7 +17,7 @@ from act.score import spread
 
 LATE = 10, 25, 50                                                   # steps of 20 ms
 CASES = [("none", 0), *((way, late) for late in LATE for way in ("wait", "ahead", "rewind"))]
-JUDGED, BAND, FLOOR = 25, 5., 90.
+JUDGED, BAND, FLOOR, PACE = 25, 5., 90., (49.5, 50.5)               # PACE: steps a second that count as 50 Hz
 
 
 def outcome(stages):
@@ -80,11 +80,14 @@ def main(out):
     for folder in sorted((out/"live").iterdir()):
         records, looks = live_trials(folder)
         stages = np.array([r["stages"] for r in records.values()])
-        live[folder.name] = dict(outcome(stages), times=times(records, looks), done=[int((s == 4).argmax()) for s in stages if (s == 4).any()])
+        live[folder.name] = dict(outcome(stages), times=times(records, looks), done=[int((s == 4).argmax()) for s in stages if (s == 4).any()],
+                                 steps=sum(len(r["when"])-1 for r in records.values()), seconds=sum((r["when"][-1]-r["when"][0])/1e9 for r in records.values()))
     joined = {way: {w: np.concatenate([v[w] for k, v in live.items() if k.startswith(way)]) for w in ("success", "held")} for way in ("ahead", "wait")
               if any(k.startswith(way) for k in live)}
     result["live"] = {way: dict({w: describe(v) for w, v in d.items()}, trials=len(d["success"]),
-                                median_seconds_until_handed_over=round(float(np.median(np.concatenate([v["done"] for k, v in live.items() if k.startswith(way)])))/FPS, 2)) for way, d in joined.items()}
+                                steps_per_second=round(float(sum(v["steps"] for k, v in live.items() if k.startswith(way))/sum(v["seconds"] for k, v in live.items() if k.startswith(way))), 3),
+                                median_seconds_until_handed_over=round(float(np.median([s for k, v in live.items() if k.startswith(way) for s in v["done"]] or [np.nan]))/FPS, 2))
+                      for way, d in joined.items()}
     result["times"] = {k: v["times"] for k, v in live.items()}
     for title, which in (("verdicts", "success"), ("verdicts_if_held_at_the_end", "held")):
         ahead, none, rewind = (rows(case, which) for case in (("ahead", JUDGED), ("none", 0), ("rewind", JUDGED)))
@@ -94,7 +97,7 @@ def main(out):
                                                                  holds=result["same"]["numbers_that_differ"] == 0 and result["same"]["stages_that_differ"] == 0),
             "2a thinking ahead costs less than 5 points at 0.5 s": dict(loss, holds=bool(loss["interval"][0] > -BAND)),
             "2b leaving out the steps that have gone by is better": dict(gain, holds=bool(gain["interval"][0] > 0 and min(gain["seeds"]) > 0)),
-            "3 in real time more than 90 % succeed": dict(real, holds=bool(real["interval"][0] > FLOOR))}
+            "3 at 50 Hz on the laptop more than 90 % succeed": dict(real, holds=bool(real["interval"][0] > FLOOR and PACE[0] < result["live"]["ahead"]["steps_per_second"] < PACE[1]))}
     (out/"results.json").write_text(json.dumps(result, indent=1)+"\n", encoding="utf-8")
     return result
 

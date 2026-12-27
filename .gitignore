@@ -11,4 +11,4 @@ server.pid
 *.zip
 .venv/
 ros2/out/
-ros2/out-small/
+ros2/out-*/

@@ -98,8 +98,11 @@ if __name__ == "__main__":
     p.add_argument("--ways", nargs="+", required=True)
     p.add_argument("--part", default="dev")
     p.add_argument("--workers", type=int, default=os.cpu_count())
+    p.add_argument("--threads", type=int, default=0, help="of the network, 0 for PyTorch's choice")
     p.add_argument("--small", action="store_true", help="small pictures and few positions")
     a = p.parse_args()
     places = json.loads((HERE/"positions.json" if a.part == "test" else ROOT/"results"/"positions.json").read_text())[a.part]
+    if a.threads:
+        torch.set_num_threads(a.threads)
     ways = [(w.split(":")[0], int(w.split(":")[1])) for w in a.ways]
     run(a.weights, a.out, ways, places[:4] if a.small else places, a.workers, tell=lambda text: print("   ", text, flush=True), size=(60, 80, 256) if a.small else ())

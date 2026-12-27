@@ -1,5 +1,6 @@
 """The logic of the ROS 2 nodes, without ROS."""
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from act import demos
 from act.cell import STEPS, Cell
 from act_policy.schedule import Schedule
 from aloha_sim.plans import Plans
-from ros2.study import late, lock
+from ros2.study import late, lock, score
 
 from .tools import draws
 
@@ -115,6 +116,42 @@ class LateTest(unittest.TestCase):
                 self.assertEqual(found["stages"].shape, (1, length))
                 self.assertEqual(found["stages"][0, -1], 4, (way, delay))
                 self.assertEqual(model.steps, [])
+
+    def test_verdicts_from_known_records(self):
+        """Made-up records whose tables can be worked out by hand."""
+        share = {"none": .96, "wait": .96, "ahead": .95, "rewind": .80}
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out/"same.json").write_text('{"trials": 100, "numbers": 560000, "numbers_that_differ": 0, "stages_that_differ": 0}')
+            for seed in range(3):
+                (out/"late"/f"standard-{seed}").mkdir(parents=True)
+                for way, delay in score.CASES:
+                    for k in range(0, 500, 100):
+                        stages = np.zeros((100, 450), np.int8)
+                        stages[:round(100*share[way]), 300:] = 4
+                        stages[0, 400:] = 2                                    # lets go of it later on
+                        np.savez(out/"late"/f"standard-{seed}"/f"{way}-{delay}-{k:03d}.npz", cubes=np.zeros((100, 2)), stages=stages)
+            for name, places in (("ahead-0", 100), ("ahead-1", 100), ("ahead-2", 100), ("wait-0", 10)):
+                (out/"live"/name).mkdir(parents=True)
+                with (out/"live"/name/"looks.csv").open("w") as f:
+                    for i in range(places):
+                        when, plan = 10**9*i+np.arange(450)*20*10**6, np.full(450, -1)
+                        plan[12:87], plan[87:] = 0, 87
+                        stages = np.where(np.arange(450) >= 350, 4 if i % 25 else 1, 0)
+                        np.savez(out/"live"/name/f"test-{i:03d}.npz", stages=stages, when=when, plan=plan, start=1000*i+1)
+                        for look in (0, 70):                                   # picture 30 ms after the step, 150 ms of thinking
+                            seen = when[look]
+                            print(f"test-{i:03d}", 1000*i+1+look, 100, -1, seen+30*10**6, seen+31*10**6, seen+181*10**6, seen+182*10**6, sep=",", file=f)
+            found = score.main(out)
+        self.assertEqual(found["late"]["ahead 25"]["success"]["percent"], 95)
+        self.assertEqual(found["late"]["ahead 25"]["held"]["percent"], 94)
+        self.assertEqual(found["live"]["ahead"]["success"]["percent"], 96)
+        self.assertEqual((found["live"]["ahead"]["trials"], found["live"]["ahead"]["steps_per_second"], found["live"]["ahead"]["median_seconds_until_handed_over"]), (300, 50., 7.))
+        t = found["times"]["ahead-1"]
+        self.assertEqual((t["from_step_to_step"]["p50"], t["percent_over_25_ms"], t["picture"]["max"], t["thinking"]["p50"]), (20., 0., 30., 150.))
+        self.assertEqual((t["whole"]["max"], t["whole"]["n"]), (340., 200))    # 17 steps after the second look
+        self.assertEqual([v["holds"] for v in found["verdicts"].values()], [True]*4)
+        self.assertLess(found["verdicts"]["2a thinking ahead costs less than 5 points at 0.5 s"]["interval"][0], -1)
 
     def test_lock_covers_the_nodes(self):
         names = lock.files()

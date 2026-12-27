@@ -1,13 +1,12 @@
 """Tests that need ROS 2:   python ros2/study/run.py --test   (inside the environment: python -m unittest ros2.study.test_nodes)"""
-import os
+import faulthandler
 import shutil
-import signal
 import subprocess
-import sys
 import tempfile
 import threading
 import time
 import unittest
+from contextlib import suppress
 from dataclasses import asdict
 from pathlib import Path
 
@@ -160,6 +159,7 @@ class ProcessTest(unittest.TestCase):
     """The nodes as programs of their own, with a tiny network and grey pictures."""
 
     def setUp(self):
+        faulthandler.dump_traceback_later(240, exit=True)                      # says where it hangs, instead of hanging
         self.running, self.folder = [], Path(tempfile.mkdtemp())
         self.log, self.weights, self.places = ((self.folder/name).as_posix() for name in ("log", "net.pt", "places.json"))
         torch.manual_seed(0)
@@ -171,10 +171,11 @@ class ProcessTest(unittest.TestCase):
         for process in self.running:
             self.stop(process)
         shutil.rmtree(self.folder, ignore_errors=True)
+        faulthandler.cancel_dump_traceback_later()
 
     def start(self, *command):
         process = subprocess.Popen([shutil.which("ros2") or "ros2", *command], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
-                                   start_new_session=sys.platform != "win32")
+                                   stdin=subprocess.DEVNULL)
         process.lines = []
         process.reader = threading.Thread(target=lambda: process.lines.extend(process.stdout), daemon=True)
         process.reader.start()
@@ -187,13 +188,13 @@ class ProcessTest(unittest.TestCase):
     def stop(self, process):
         """Without a warning, as when the power fails."""
         if process.poll() is None:
-            if sys.platform == "win32":
-                subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
-            else:
-                os.killpg(process.pid, signal.SIGKILL)
+            for p in (*psutil.Process(process.pid).children(recursive=True), process):
+                with suppress(psutil.NoSuchProcess):
+                    p.kill()
         process.wait(20)
         process.reader.join(20)
-        process.stdout.close()
+        if not process.reader.is_alive():
+            process.stdout.close()
 
     def record(self, k):
         with np.load(Path(self.log)/f"dev-{k:03d}.npz") as f:
@@ -204,6 +205,14 @@ class ProcessTest(unittest.TestCase):
         while not true() and time.monotonic() < end:
             time.sleep(.1)
         self.assertTrue(true(), "".join(line for p in self.running for line in p.lines[-15:]))
+
+    def assertGone(self, nodes):
+        left = []
+        for p in psutil.wait_procs(nodes, timeout=15)[1]:
+            with suppress(psutil.NoSuchProcess):
+                left.append(f"{p.pid} (started by {p.ppid()}): {' '.join(p.cmdline())[:200]}")
+                p.kill()
+        self.assertEqual(left, [])
 
     def test_the_policy_dies_and_comes_back(self):
         self.node("aloha_sim", "robot", length=900, log=self.log)
@@ -228,8 +237,7 @@ class ProcessTest(unittest.TestCase):
         nodes = psutil.Process(launch.pid).children(recursive=True)
         self.assertGreaterEqual(len(nodes), 4)
         self.assertEqual(launch.wait(60), 0, "".join(launch.lines[-20:]))
-        left = psutil.wait_procs(nodes, timeout=10)[1]
-        self.assertEqual([p.name() for p in left], [])
+        self.assertGone(nodes)
         self.assertEqual(sorted(f.name for f in Path(self.log).iterdir()), ["dev-000.npz", "dev-001.npz", "looks.csv"])
         self.assertTrue((self.record(1)["plan"] >= 0).any())
 
@@ -243,7 +251,7 @@ class ProcessTest(unittest.TestCase):
         for p in policy:
             p.kill()
         launch.wait(60)
-        self.assertEqual([p.name() for p in psutil.wait_procs(nodes, timeout=10)[1]], [])
+        self.assertGone(nodes)
         self.assertFalse(list(Path(self.log).glob("*.npz")))                   # no record of a trial that the policy could not finish
 
 
