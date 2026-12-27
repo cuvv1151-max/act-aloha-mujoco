@@ -39,9 +39,9 @@ def bootstrap():
     env.pop("PYTHONHOME", None)
     inside = [program, "run", "-p", HOME/"env"]
     place = HOME/"ws"
-    place.mkdir(exist_ok=True)
-    built = subprocess.run([*inside, "colcon", "--log-base", place/"log", "build", "--merge-install", "--base-paths", ROOT/"ros2"/"src", "--build-base", place/"build",
-                            "--install-base", place/"install"], env=env, cwd=place, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    shutil.rmtree(place, ignore_errors=True)
+    shutil.copytree(ROOT/"ros2"/"src", place/"src", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)      # colcon cannot build across two drives
+    built = subprocess.run([*inside, "colcon", "build", "--merge-install"], env=env, cwd=place, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if built.returncode:
         raise SystemExit(f"三个 ROS 2 包没有编译成功，把下面的内容发给我：\n{built.stdout[-1500:]}\n{built.stderr[-3000:]}")
     # the workspace adds its folders to the environment by a script of its own; what it changes is read back

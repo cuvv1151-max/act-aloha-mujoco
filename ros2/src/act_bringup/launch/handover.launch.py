@@ -1,4 +1,4 @@
-"""The arms, the camera, the policy and one trial after another.
+"""The arms, the camera, the policy and one trial after another. If one of these four ends, all end.
 
     ros2 launch act_bringup handover.launch.py weights:=standard-0.pt viewer:=true cube:="[0.1, 0.5]"
     ros2 launch act_bringup handover.launch.py weights:=standard-0.pt positions:=positions.json part:=dev log:=out realtime:=false length:=400
@@ -8,10 +8,8 @@ ACT_HOME must name the folder of the repository, where the package act is.
 import os
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, EmitEvent, OpaqueFunction, RegisterEventHandler, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetEnvironmentVariable, Shutdown
 from launch.conditions import IfCondition
-from launch.event_handlers import OnProcessExit
-from launch.events import Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -34,14 +32,13 @@ def nodes(context):
     get = {name: LaunchConfiguration(name) for name in ARGUMENTS}
     of = lambda *names: [{name: get[name] for name in names}]
     text = lambda *names: {name: str(get[name].perform(context)) for name in names}      # paths and names stay text
-    trials = Node(package="act_bringup", executable="trials", output="screen",
-                  parameters=[*of("begin", "count", "cube", "patience"), text("positions", "part", "log")])
+    needed = lambda package, name, *parameters: Node(package=package, executable=name, output="screen", parameters=[*parameters], on_exit=Shutdown(reason=f"{name} has ended"))
     return [
-        Node(package="aloha_sim", executable="robot", output="screen", parameters=[*of("realtime", "length", "camera_every"), text("log")]),
-        Node(package="aloha_sim", executable="camera", output="screen", parameters=of("height", "width", "shadows", "blank")),
-        Node(package="aloha_sim", executable="viewer", output="screen", condition=IfCondition(get["viewer"])),
-        Node(package="act_policy", executable="policy", output="screen", parameters=[*of("lead", "stamped", "threads"), text("weights", "log")]),
-        trials, RegisterEventHandler(OnProcessExit(target_action=trials, on_exit=[EmitEvent(event=Shutdown(reason="the trials are over"))]))]
+        needed("aloha_sim", "robot", *of("realtime", "length", "camera_every"), text("log")),
+        needed("aloha_sim", "camera", *of("height", "width", "shadows", "blank")),
+        needed("act_policy", "policy", *of("lead", "stamped", "threads"), text("weights", "log")),
+        needed("act_bringup", "trials", *of("begin", "count", "cube", "patience"), text("positions", "part", "log")),
+        Node(package="aloha_sim", executable="viewer", output="screen", condition=IfCondition(get["viewer"]))]
 
 
 def generate_launch_description():

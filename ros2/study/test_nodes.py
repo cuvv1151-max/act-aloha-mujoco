@@ -206,20 +206,20 @@ class ProcessTest(unittest.TestCase):
         self.assertTrue(true(), "".join(line for p in self.running for line in p.lines[-15:]))
 
     def test_the_policy_dies_and_comes_back(self):
-        self.node("aloha_sim", "robot", length=200, log=self.log)
+        self.node("aloha_sim", "robot", length=900, log=self.log)
         self.node("aloha_sim", "camera", height=60, width=80, blank="true")
         policy = self.node("act_policy", "policy", weights=self.weights, lead=25, log=self.log)
-        trials = self.node("act_bringup", "trials", positions=self.places, part="dev", log=self.log)
-        self.until((Path(self.log)/"dev-000.npz").exists)
-        time.sleep(1.)                                                         # in the middle of the second trial
+        trials = self.node("act_bringup", "trials", positions=self.places, part="dev", count=2, log=self.log)
+        looks = Path(self.log)/"looks.csv"
+        self.until(lambda: looks.exists() and looks.read_text().count("\n") >= 2)
         self.stop(policy)
-        self.until((Path(self.log)/"dev-001.npz").exists)
         self.node("act_policy", "policy", weights=self.weights, lead=25, log=self.log)
-        self.assertEqual(trials.wait(90), 0, "".join(trials.lines[-20:]))
-        looks = [len({int(p) for p in self.record(k)["plan"] if p >= 0}) for k in range(3)]
-        self.assertGreaterEqual(looks[0], 2)
-        self.assertLess(looks[1], looks[0])                                    # cut off, and the trial went on to its end all the same
-        self.assertGreaterEqual(looks[2], 2)
+        self.assertEqual(trials.wait(90), 0, "".join(line for p in self.running for line in p.lines[-15:]))
+        first, second = (sorted({int(p) for p in self.record(k)["plan"] if p >= 0}) for k in range(2))
+        self.assertGreater(max(np.diff(first)), 100)                           # the arms came to the end of the last plan, stood still and went on
+        self.assertGreaterEqual(len(second), 5)
+        held = self.record(0)["actions"][first[np.diff(first).argmax()]+100:first[np.diff(first).argmax()+1]]
+        self.assertTrue((held == held[0]).all())
 
     def test_the_launch_file_leaves_nothing_behind(self):
         launch = self.start("launch", "act_bringup", "handover.launch.py", f"weights:={self.weights}", f"positions:={self.places}", f"log:={self.log}", "part:=dev", "length:=100",
@@ -232,6 +232,19 @@ class ProcessTest(unittest.TestCase):
         self.assertEqual([p.name() for p in left], [])
         self.assertEqual(sorted(f.name for f in Path(self.log).iterdir()), ["dev-000.npz", "dev-001.npz", "looks.csv"])
         self.assertTrue((self.record(1)["plan"] >= 0).any())
+
+    def test_all_end_when_the_policy_ends(self):
+        launch = self.start("launch", "act_bringup", "handover.launch.py", f"weights:={self.weights}", f"positions:={self.places}", f"log:={self.log}", "part:=dev", "length:=3000",
+                            "height:=60", "width:=80", "blank:=true", "threads:=1")
+        self.until((Path(self.log)/"looks.csv").exists)
+        nodes = psutil.Process(launch.pid).children(recursive=True)
+        policy = [p for p in nodes if "act_policy" in " ".join(p.cmdline())]
+        self.assertTrue(policy)
+        for p in policy:
+            p.kill()
+        launch.wait(60)
+        self.assertEqual([p.name() for p in psutil.wait_procs(nodes, timeout=10)[1]], [])
+        self.assertFalse(list(Path(self.log).glob("*.npz")))                   # no record of a trial that the policy could not finish
 
 
 if __name__ == "__main__":
