@@ -67,7 +67,7 @@ bash server.sh --small                 # the same chain with a tiny network, a f
 | `act/score.py` | success rates, intervals, verdicts |
 | `act/lock.py`, `results/` | test positions and fingerprints, fixed before training; the outcome of every trial and the tables |
 | `act/server.py`, `server.sh` | the whole experiment on a rented GPU |
-| `report/` | the separate check, where each hand closes, figures and animations |
+| `report/` | the separate check, the test on another computer, where each hand closes, figures and animations |
 | `tests/` | unit tests, run by GitHub Actions on Linux and Windows |
 
 Simulation only: nothing here has run on a real robot. Code under the MIT licence; the robot models in `assets/` are from

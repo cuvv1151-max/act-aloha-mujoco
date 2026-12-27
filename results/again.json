@@ -1,0 +1,30 @@
+{
+ "test": {
+  "success": {
+   "server": 96.2,
+   "here": 96.2,
+   "positions": 500,
+   "differ": 2
+  },
+  "held_at_the_end": {
+   "server": 96.0,
+   "here": 96.0,
+   "positions": 500,
+   "differ": 2
+  }
+ },
+ "outside": {
+  "success": {
+   "server": 29.0,
+   "here": 29.5,
+   "positions": 200,
+   "differ": 1
+  },
+  "held_at_the_end": {
+   "server": 25.5,
+   "here": 26.5,
+   "positions": 200,
+   "differ": 2
+  }
+ }
+}

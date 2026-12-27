@@ -60,7 +60,7 @@ bash server.sh --small                 # 用很小的网络走一遍同样的流
 | `act/score.py` | 成功率、区间、判定 |
 | `act/lock.py`、`results/` | 测试位置和文件指纹，训练前固定；每次测试的结果和汇总表 |
 | `act/server.py`、`server.sh` | 在租来的显卡上跑完整个实验 |
-| `report/` | 独立核对、夹取位置分析、图和动画 |
+| `report/` | 独立核对、换电脑重测、夹取位置分析、图和动画 |
 | `tests/` | 单元测试，GitHub Actions 在 Linux 和 Windows 上自动跑 |
 
 只有仿真，没有上过真机。代码用 MIT 许可；`assets/` 里的机械臂模型来自 gym-aloha（Apache-2.0）。

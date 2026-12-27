@@ -8,7 +8,7 @@ import numpy as np
 
 from act import demos
 from act.cell import Cell, whole
-from report import aim
+from report import aim, again
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT/"results"/"results.json", ROOT/"results"/"trials.csv"
@@ -54,6 +54,18 @@ class AimTest(unittest.TestCase):
         half = found["test"]["standard"]
         self.assertAlmostEqual(half["median_mm"], 500*np.hypot(.07, .1), delta=.2)
         self.assertEqual((half["within_limit"], half["success_within"], half["success_beyond"]), (50, 100, 0))
+
+
+class AgainTest(unittest.TestCase):
+    def test_compare(self):
+        server, here = np.zeros((3, 400), np.int8), np.zeros((3, 400), np.int8)
+        server[:2, 200:] = 4                                                   # the first two succeed on the server
+        here[0, 200:], here[1, 200:300] = 4, 4                                 # here the second is lost again at the end
+        found = again.compare(dict(stages=server), dict(stages=here), 2)
+        self.assertEqual(found["test"]["success"], dict(server=100, here=100, positions=2, differ=0))
+        self.assertEqual(found["test"]["held_at_the_end"], dict(server=100, here=50, positions=2, differ=1))
+        self.assertEqual(found["outside"]["success"], dict(server=0, here=0, positions=1, differ=0))
+        self.assertNotIn("outside", again.compare(dict(stages=server), dict(stages=here), 3))
 
 
 @unittest.skipUnless(all(f.exists() for f in TABLES), "no results yet")
