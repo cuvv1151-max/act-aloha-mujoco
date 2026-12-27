@@ -52,8 +52,8 @@ def rollout(model, cubes, way, late, pool, batch=10):
     while True:
         if coming and step == coming[1]:
             seen, _, answer = coming
-            keep, first = schedule.plan(seen, step, len(answer))
-            plans.add(step if first is None else first, answer[:keep], step)
+            part, first = schedule.plan(seen, step, len(answer))
+            plans.add(step if first is None else first, answer[part], step)
             coming = None
         if coming is None and schedule.next is not None and step >= schedule.next:
             coming = step, step+late, think(model, joints, images, batch)

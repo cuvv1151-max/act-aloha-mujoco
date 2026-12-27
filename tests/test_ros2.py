@@ -51,8 +51,8 @@ class ScheduleTest(unittest.TestCase):
                 seen, coming = coming[0], None
                 before = max((d for d in done[:seen] if d is not None), default=-1)+1
                 task = done[seen] if seen < len(done) and done[seen] is not None else before       # what a perfect policy sees there
-                keep, first = schedule.plan(seen, step, 100)
-                plans.add(step if first is None else first, list(range(task, task+keep)), step)
+                part, first = schedule.plan(seen, step, 100)
+                plans.add(step if first is None else first, list(range(task, task+100))[part], step)
             if not coming and schedule.next is not None and step >= schedule.next:
                 coming = (step,)
                 if late == 0:
@@ -81,6 +81,21 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual([d for d in done if d is not None], list(range(400)))
         pauses = [i for i, d in enumerate(done) if d is None]
         self.assertEqual(len(pauses), 40+15*4)                                 # 15 steps of standing still after each plan but the last
+
+    def test_which_part_is_sent(self):
+        schedule = Schedule(1000, 25, True, 400)
+        self.assertEqual(schedule.plan(1000, 1012, 100), (slice(0, 100), None))      # the arms have not moved yet: all of it, now
+        self.assertEqual((schedule.first, schedule.next), (1012, 1087))
+        self.assertEqual(schedule.plan(1087, 1099, 100), (slice(0, 100), 1087))      # they still move: all of it, with its time
+        self.assertEqual((schedule.first, schedule.next), (1087, 1162))
+        self.assertEqual(schedule.plan(1162, 1200, 100), (slice(25, 100), None))     # they have stood still since 1187: the rest, now
+        self.assertEqual((schedule.first, schedule.next), (1175, 1250))
+        self.assertEqual(schedule.plan(1250, 1262, 100), (slice(0, 100), 1250))
+        self.assertEqual(schedule.plan(schedule.next, schedule.next+12, 100), (slice(0, 100), 1325))
+        self.assertIsNone(schedule.next)                                       # 0-75-150-225-300-400
+        schedule = Schedule(0, 25, False, 400)
+        schedule.plan(0, 10, 100)
+        self.assertEqual(schedule.plan(85, 100, 100), (slice(0, 100), None))         # the mistake: from its first step
 
     def test_rewind_repeats_what_was_done(self):
         done = self.follow(25, False, 25)
@@ -141,7 +156,7 @@ class LateTest(unittest.TestCase):
                         np.savez(out/"live"/name/f"test-{i:03d}.npz", stages=stages, when=when, plan=plan, start=1000*i+1)
                         for look in (0, 70):                                   # picture 30 ms after the step, 150 ms of thinking
                             seen = when[look]
-                            print(f"test-{i:03d}", 1000*i+1+look, 100, -1, seen+30*10**6, seen+31*10**6, seen+181*10**6, seen+182*10**6, sep=",", file=f)
+                            print(f"test-{i:03d}", 1000*i+1+look, 0, 100, -1, seen+30*10**6, seen+31*10**6, seen+181*10**6, seen+182*10**6, sep=",", file=f)
             found = score.main(out)
         self.assertEqual(found["late"]["ahead 25"]["success"]["percent"], 95)
         self.assertEqual(found["late"]["ahead 25"]["held"]["percent"], 94)

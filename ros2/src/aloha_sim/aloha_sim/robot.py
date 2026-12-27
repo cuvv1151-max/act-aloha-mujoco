@@ -1,6 +1,6 @@
 """The two arms as a ROS 2 robot: MuJoCo behind the topics that the driver of a real robot has.
 
-    publishes   /joint_states           sensor_msgs/JointState            the 16 joints after every step of 20 ms
+    publishes   /joint_states           sensor_msgs/JointState            the 16 joints after every step of 20 ms, and between trials
                 /cube                   geometry_msgs/PoseStamped         when a picture is due; only a simulator knows this
                 /episode                std_msgs/Header                   a trial begins: its first moment and its name
                 /outcome                diagnostic_msgs/DiagnosticStatus  a trial is over
@@ -46,6 +46,7 @@ class Robot(Node):
             self.declare_parameter(name, value)
         self.realtime = self.get_parameter("realtime").value
         self.cell, self.plans, self.turn = Cell(), Plans(REST), threading.Condition()
+        self.cell.reset(self.get_parameter("cube").value)
         self.step, self.start, self.length, self.running, self.over, self.due = 1, 1, 0, False, False, 0.      # no moment has the stamp 0: it means now
         self.joints = self.create_publisher(JointState, "joint_states", 200)
         self.cube = self.create_publisher(PoseStamped, "cube", 1)
@@ -66,6 +67,7 @@ class Robot(Node):
             self.at = tuple(cube)
             self.cell.reset(self.at)
             self.plans.clear()
+            self.step += 1                                          # nothing that was seen before belongs to this trial
             self.start, self.running = self.step, True
             self.record = dict(actions=np.empty((self.length, 14), np.int16), stages=np.empty(self.length, np.int8),
                                plan=np.empty(self.length, np.int64), when=np.empty(self.length, np.int64))
@@ -105,17 +107,21 @@ class Robot(Node):
 
     def live(self):
         """The loop that moves the arms. Messages only change what it will do next."""
-        every, asked = self.get_parameter("camera_every").value, 0.
+        every = self.get_parameter("camera_every").value
         while not self.over:
             with self.turn:
                 if not self.running:
-                    self.turn.wait(.1)
+                    if not self.turn.wait(.2):
+                        self.tell(True)                             # as the driver of a real robot, also when there is nothing to do
                     continue
                 if not self.realtime and self.plans.finished(self.step):
                     if self.turn.wait(1.) is False and self.running and self.plans.finished(self.step):
                         self.tell(True)                             # nobody answered: show the same moment again
                     continue
-                self.advance(every)
+                self.advance()
+                start = self.start
+                if not self.realtime:
+                    self.arrive(self.plans.finished(self.step))
             if self.realtime:
                 self.due += 1/FPS
                 late = perf_counter()-self.due
@@ -123,15 +129,21 @@ class Robot(Node):
                     self.due += late
                 elif late < 0:
                     sleep(-late)
+                with self.turn:                                     # where the arms are after 20 ms can be seen after 20 ms, not before
+                    if self.running and self.start == start:        # no new trial meanwhile
+                        self.arrive((self.step-start) % every == 0)
 
-    def advance(self, every):
+    def advance(self):
         k = self.step-self.start
         action, first = self.plans.at(self.step)
         self.record["when"][k], self.record["actions"][k], self.record["plan"][k] = perf_counter_ns(), action, max(-1, first-self.start)
         self.record["stages"][k] = self.cell.step(action)
         self.step += 1
-        done = k+1 == self.length
-        self.tell(not done and ((k+1) % every == 0 if self.realtime else self.plans.finished(self.step)))
+
+    def arrive(self, look):
+        """The arms have made a step."""
+        done = self.step-self.start == self.length
+        self.tell(look and not done)
         if done:
             self.finish()
 

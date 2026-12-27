@@ -4,14 +4,16 @@
                 /joint_states           sensor_msgs/JointState
                 /episode                std_msgs/Header
     publishes   /arms/joint_trajectory  trajectory_msgs/JointTrajectory
+    service     /policy/ready           std_srvs/Trigger            whether pictures and joints arrive and somebody listens
 
 A real robot does not wait while the network computes. Two parameters say what happens then:
 
     lead     how many steps before the end of its plan the policy looks again. 0: only when the plan is finished, and
              the arms hold still until the next one comes.
     stamped  the time stamp of the new plan says which moment it belongs to, and the robot leaves out the steps that the
-             arms have made since the look. Otherwise the robot starts the plan from its first step, although the arms
-             have moved on: a mistake that is easy to make, because a time stamp of 0 means now.
+             arms have made since the look. If they have come to a stop meanwhile, the policy leaves these steps out
+             itself, because time went on and the arms did not. Without stamped the robot starts the plan from its first
+             step, although the arms have moved on: a mistake that is easy to make, because a time stamp of 0 means now.
 """
 import threading
 from pathlib import Path
@@ -28,6 +30,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import Image, JointState
 from std_msgs.msg import Header
+from std_srvs.srv import Trigger
 from trajectory_msgs.msg import JointTrajectory
 
 from act.cell import STEPS, whole
@@ -59,12 +62,17 @@ class Policy(Node):
         both = Subscriber(self, Image, "top/image_raw", qos_profile=1), Subscriber(self, JointState, "joint_states", qos_profile=200)
         self.together = TimeSynchronizer(both, 200)
         self.together.registerCallback(self.look)
-        self.out = self.create_publisher(JointTrajectory, "arms/joint_trajectory", 10)      # last: now the node is ready
+        self.out = self.create_publisher(JointTrajectory, "arms/joint_trajectory", 10)
+        self.create_service(Trigger, "policy/ready", self.ready)
         self.loop = threading.Thread(target=self.live)
         self.loop.start()
         self.get_logger().info(f"Ready on {self.device} with {torch.get_num_threads()} threads")
 
     # ------------------------------------------------------------ messages
+
+    def ready(self, request, response):
+        response.success = self.seen is not None and self.out.get_subscription_count() > 0
+        return response
 
     def begin(self, message):
         with self.turn:
@@ -100,10 +108,10 @@ class Policy(Node):
             with self.turn:
                 if schedule is not self.schedule:                   # another trial has begun meanwhile
                     continue
-                keep, first = schedule.plan(step, max(self.now, step), len(actions))
-            self.out.publish(wire.trajectory(actions[:keep], episode, first))
+                part, first = schedule.plan(step, max(self.now, step), len(actions))
+            self.out.publish(wire.trajectory(actions[part], episode, first))
             if self.table:
-                print(episode, step, keep, -1 if first is None else first, came, began, ended, perf_counter_ns(), sep=",", file=self.table)
+                print(episode, step, part.start, part.stop, -1 if first is None else first, came, began, ended, perf_counter_ns(), sep=",", file=self.table)
 
     def stop(self):
         with self.turn:

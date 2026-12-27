@@ -101,7 +101,7 @@ def main(archive):
                 when = r["when"]
                 gaps.append(np.diff(when)/1e6)
                 turns = np.flatnonzero(np.r_[r["plan"][:1] >= 0, r["plan"][1:] != r["plan"][:-1]])
-                for step, _, _, _, began, ended, sent in looks[Path(k).stem]:
+                for step, _, _, _, _, began, ended, _ in looks[Path(k).stem]:
                     after = turns[when[turns] > ended]              # the first change of plan after the answer
                     if len(after) and when[0] <= ended <= when[-1]:
                         delays.append((when[after[0]]-when[step-int(r["start"])])/1e6)

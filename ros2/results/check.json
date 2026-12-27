@@ -1,0 +1,329 @@
+{
+ "files_changed": [],
+ "trials_played_again": 46,
+ "trials_that_differ": [],
+ "largest_shift_of_the_cube_in_metres": 0.0,
+ "real_time": {
+  "ahead-0": {
+   "trials": 3,
+   "success": 0.0,
+   "held": 0.0,
+   "steps_per_second": 50.0,
+   "step_ms": [
+    20.03,
+    20.71,
+    20.91,
+    25.0
+   ],
+   "percent_over_25_ms": 0.0,
+   "picture_to_action_ms": [
+    40.1,
+    55.9,
+    59.9,
+    60.9
+   ],
+   "thinking_ms": [
+    12.2,
+    20.2,
+    21.0,
+    21.2
+   ]
+  },
+  "wait-0": {
+   "trials": 1,
+   "success": 0.0,
+   "held": 0.0,
+   "steps_per_second": 49.998,
+   "step_ms": [
+    20.0,
+    20.63,
+    20.89,
+    21.94
+   ],
+   "percent_over_25_ms": 0.0,
+   "picture_to_action_ms": [
+    39.6,
+    40.5,
+    40.6,
+    40.6
+   ],
+   "thinking_ms": [
+    13.7,
+    14.9,
+    15.0,
+    15.1
+   ]
+  }
+ },
+ "verdicts": {
+  "1": {
+   "trials": 2,
+   "numbers": 11200,
+   "numbers_that_differ": 0,
+   "stages_that_differ": 0,
+   "holds": false
+  },
+  "2a": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "holds": true
+  },
+  "2b": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "holds": false
+  },
+  "3": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "holds": false
+  }
+ },
+ "late": {
+  "none 0": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "wait 10": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "ahead 10": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "rewind 10": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "wait 25": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "ahead 25": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "rewind 25": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "wait 50": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "ahead 50": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "rewind 50": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  }
+ },
+ "verdicts_if_held_at_the_end": {
+  "1": {
+   "trials": 2,
+   "numbers": 11200,
+   "numbers_that_differ": 0,
+   "stages_that_differ": 0,
+   "holds": false
+  },
+  "2a": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "holds": true
+  },
+  "2b": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "holds": false
+  },
+  "3": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "holds": false
+  }
+ },
+ "late_held": {
+  "none 0": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "wait 10": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "ahead 10": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "rewind 10": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "wait 25": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "ahead 25": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "rewind 25": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "wait 50": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "ahead 50": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  },
+  "rewind 50": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0
+   ]
+  }
+ },
+ "same_verdicts": false
+}

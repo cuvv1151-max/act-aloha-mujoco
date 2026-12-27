@@ -44,7 +44,7 @@ def live_trials(folder):
         with np.load(file) as f:
             records[file.stem] = {k: f[k] for k in f.files}
     with (Path(folder)/"looks.csv").open(newline="") as f:
-        for episode, step, _, _, came, began, ended, _ in csv.reader(f):
+        for episode, step, _, _, _, came, began, ended, _ in csv.reader(f):
             looks.setdefault(episode, []).append((int(step), int(came), int(began), int(ended)))
     return records, looks
 
@@ -56,13 +56,15 @@ def times(records, looks):
         when = r["when"]/1e6
         gaps.append(np.diff(when))
         drift.append(when[-1]-when[0]-1000/FPS*(len(when)-1))
-        begins = np.flatnonzero(np.diff(r["plan"], prepend=-1))     # the steps at which the arms turn to another plan
-        for begin, (step, came, start, end) in zip(begins, looks.get(name, [])[-len(begins):]):
-            seen = when[step-int(r["start"])]
-            parts["picture"].append(came/1e6-seen)
-            parts["thinking"].append((end-start)/1e6)
-            parts["whole"].append(when[begin]-seen)
-    of = lambda v: dict({f"p{q}": round(float(np.percentile(v, q)), 2) for q in (50, 95, 99)}, max=round(float(np.max(v)), 2), n=len(v))
+        turns = when[np.flatnonzero(np.diff(r["plan"], prepend=-1))]          # when the arms turn to another plan
+        for step, came, start, end in looks.get(name, []):
+            followed = turns[turns > end/1e6]
+            if when[0] <= end/1e6 and len(followed):                # not of an attempt that was broken off, and not too late for the trial
+                seen = when[step-int(r["start"])]
+                parts["picture"].append(came/1e6-seen)
+                parts["thinking"].append((end-start)/1e6)
+                parts["whole"].append(followed[0]-seen)
+    of = lambda v: dict({f"p{q}": round(float(np.percentile(v, q)), 2) for q in (50, 95, 99)}, max=round(float(np.max(v)), 2), n=len(v)) if len(v) else dict(n=0)
     gaps = np.concatenate(gaps)
     return dict(from_step_to_step=of(gaps), percent_over_25_ms=round(100*float((gaps > 25).mean()), 3), behind_after_a_trial=of(drift),
                 **{k: of(v) for k, v in parts.items()})

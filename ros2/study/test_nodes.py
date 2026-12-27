@@ -119,7 +119,7 @@ class RobotTest(unittest.TestCase):
         np.testing.assert_array_equal(found["actions"], moves)
         np.testing.assert_array_equal(found["stages"], replay(Cell(), CUBE, moves))
         self.assertEqual((self.ended["one"].level, self.ended["one"].message), (DiagnosticStatus.OK, "left hand holds it"))
-        self.assertEqual(sorted(set(self.states)), list(range(self.robot.start, self.robot.start+401)))
+        self.assertLessEqual(set(range(self.robot.start, self.robot.start+401)), set(self.states))
 
     def test_late_plans_in_real_time(self):
         rows = np.arange(100, dtype=np.int16)[:, None].repeat(14, 1)
@@ -222,6 +222,7 @@ class ProcessTest(unittest.TestCase):
         looks = Path(self.log)/"looks.csv"
         self.until(lambda: looks.exists() and looks.read_text().count("\n") >= 2)
         self.stop(policy)
+        time.sleep(2.5)                                                        # longer than a plan lasts
         self.node("act_policy", "policy", weights=self.weights, lead=25, log=self.log)
         self.assertEqual(trials.wait(90), 0, "".join(line for p in self.running for line in p.lines[-15:]))
         first, second = (sorted({int(p) for p in self.record(k)["plan"] if p >= 0}) for k in range(2))

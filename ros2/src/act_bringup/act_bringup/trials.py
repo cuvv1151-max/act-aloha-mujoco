@@ -1,6 +1,7 @@
 """One trial after another: put the cube somewhere, start, wait for the outcome.
 
     calls       /robot/set_parameters  rcl_interfaces/SetParameters      where the cube goes and the name of the trial
+                /policy/ready          std_srvs/Trigger                   before the first trial: is everybody connected?
                 /reset                 std_srvs/Trigger
     subscribes  /outcome               diagnostic_msgs/DiagnosticStatus
 
@@ -35,8 +36,8 @@ class Trials(Node):
             self.jobs = [(f"{get('part')}-{i:03d}", places[i]) for i in chosen]
         else:
             self.jobs = [(f"demo-{i:03d}", list(get("cube"))) for i in range(max(1, get("count")))]
-        self.create_subscription(DiagnosticStatus, "outcome", lambda m: self.ended.__setitem__(m.name, m), 10)
-        self.where, self.reset = self.create_client(SetParameters, "robot/set_parameters"), self.create_client(Trigger, "reset")
+        self.outcome = self.create_subscription(DiagnosticStatus, "outcome", lambda m: self.ended.__setitem__(m.name, m), 10)
+        self.where, self.able, self.reset = self.create_client(SetParameters, "robot/set_parameters"), self.create_client(Trigger, "policy/ready"), self.create_client(Trigger, "reset")
 
     def until(self, true, seconds):
         end = monotonic()+seconds
@@ -51,14 +52,17 @@ class Trials(Node):
         return answer.result()
 
     def ready(self):
-        """The robot serves, the camera sends and the policy has loaded its network."""
-        return (self.where.service_is_ready() and self.reset.service_is_ready() and self.count_publishers("top/image_raw") > 0
-                and self.count_publishers("arms/joint_trajectory") > 0 and self.count_subscribers("episode") > 0)
+        """The robot serves and the policy sees through the camera. Nodes that have started do not hear each other at once."""
+        return (all(client.service_is_ready() for client in (self.where, self.able, self.reset)) and self.outcome.get_publisher_count() > 0
+                and self.ask(self.able, Trigger.Request()).success)
+
+    def recorded(self, name):
+        return bool(self.log) and (Path(self.log)/f"{name}.npz").exists()
 
     def run(self):
         if not self.until(self.ready, 180):
             raise RuntimeError("robot, camera or policy did not start within three minutes")
-        todo = [j for j in self.jobs if not (self.log and (Path(self.log)/f"{j[0]}.npz").exists())]
+        todo = [j for j in self.jobs if not self.recorded(j[0])]
         won = 0
         for k, (name, cube) in enumerate(todo, 1):
             for attempt in range(3):
@@ -67,12 +71,12 @@ class Trials(Node):
                 if not all(r.successful for r in found.results):
                     raise RuntimeError(f"the robot refused {name}: {found.results}")
                 self.ask(self.reset, Trigger.Request())
-                if self.until(lambda: name in self.ended, self.patience):
+                if self.until(lambda: name in self.ended, self.patience) or self.recorded(name):       # a trial that has a record is never repeated
                     break
                 self.get_logger().warning(f"{name}: no outcome after {self.patience:.0f} s, once more")
             else:
                 raise RuntimeError(f"{name} did not end three times")
-            m = self.ended.pop(name)
+            m = self.ended.pop(name, None) or DiagnosticStatus(level=DiagnosticStatus.STALE, message="recorded, but its outcome did not arrive")
             won += m.level == DiagnosticStatus.OK
             self.get_logger().info(f"{name}: {m.message}   ({won} of {k} succeeded, {len(todo)-k} to go)")
 
