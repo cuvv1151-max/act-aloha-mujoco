@@ -1,0 +1,9 @@
+{
+ "trials": 100,
+ "numbers": 560000,
+ "numbers_that_differ": 0,
+ "stages_that_differ": 0,
+ "cube_ends_apart_in_metres": 0.0,
+ "trials_that_differ": 0,
+ "of_these_also_differ_between_two_runs_without_ros": 0
+}

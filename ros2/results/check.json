@@ -1,0 +1,715 @@
+{
+ "files_changed": [],
+ "trials_played_again": 15500,
+ "trials_that_differ": [
+  "standard-2 none 0 43",
+  "standard-0 wait 10 244",
+  "standard-1 wait 10 248",
+  "standard-1 wait 10 467",
+  "standard-0 ahead 10 286",
+  "standard-0 ahead 10 387",
+  "standard-2 ahead 10 46",
+  "standard-2 ahead 10 73",
+  "standard-2 ahead 10 385",
+  "standard-0 rewind 10 33",
+  "standard-0 rewind 10 49",
+  "standard-0 rewind 10 61",
+  "standard-0 rewind 10 82",
+  "standard-0 rewind 10 93",
+  "standard-0 rewind 10 98",
+  "standard-0 rewind 10 103",
+  "standard-0 rewind 10 112",
+  "standard-0 rewind 10 119",
+  "standard-0 rewind 10 120",
+  "standard-0 rewind 10 144",
+  "standard-0 rewind 10 163",
+  "standard-0 rewind 10 164",
+  "standard-0 rewind 10 206",
+  "standard-0 rewind 10 214",
+  "standard-0 rewind 10 241",
+  "standard-0 rewind 10 244",
+  "standard-0 rewind 10 298",
+  "standard-0 rewind 10 328",
+  "standard-0 rewind 10 329",
+  "standard-0 rewind 10 347",
+  "standard-0 rewind 10 387",
+  "standard-0 rewind 10 403",
+  "standard-0 rewind 10 406",
+  "standard-0 rewind 10 437",
+  "standard-0 rewind 10 461",
+  "standard-0 rewind 10 468",
+  "standard-0 rewind 10 470",
+  "standard-0 rewind 10 480",
+  "standard-0 rewind 10 484",
+  "standard-0 rewind 10 486",
+  "standard-1 rewind 10 4",
+  "standard-1 rewind 10 31",
+  "standard-1 rewind 10 70",
+  "standard-1 rewind 10 90",
+  "standard-1 rewind 10 93",
+  "standard-1 rewind 10 98",
+  "standard-1 rewind 10 114",
+  "standard-1 rewind 10 123",
+  "standard-1 rewind 10 163",
+  "standard-1 rewind 10 192",
+  "standard-1 rewind 10 193",
+  "standard-1 rewind 10 244",
+  "standard-1 rewind 10 245",
+  "standard-1 rewind 10 250",
+  "standard-1 rewind 10 302",
+  "standard-1 rewind 10 344",
+  "standard-1 rewind 10 387",
+  "standard-1 rewind 10 422",
+  "standard-1 rewind 10 436",
+  "standard-1 rewind 10 452",
+  "standard-1 rewind 10 467",
+  "standard-1 rewind 10 468",
+  "standard-1 rewind 10 473",
+  "standard-1 rewind 10 480",
+  "standard-1 rewind 10 481",
+  "standard-2 rewind 10 8",
+  "standard-2 rewind 10 21",
+  "standard-2 rewind 10 46",
+  "standard-2 rewind 10 50",
+  "standard-2 rewind 10 79",
+  "standard-2 rewind 10 87",
+  "standard-2 rewind 10 131",
+  "standard-2 rewind 10 159",
+  "standard-2 rewind 10 188",
+  "standard-2 rewind 10 193",
+  "standard-2 rewind 10 206",
+  "standard-2 rewind 10 211",
+  "standard-2 rewind 10 242",
+  "standard-2 rewind 10 270",
+  "standard-2 rewind 10 298",
+  "standard-2 rewind 10 305",
+  "standard-2 rewind 10 325",
+  "standard-2 rewind 10 342",
+  "standard-2 rewind 10 351",
+  "standard-2 rewind 10 387",
+  "standard-2 rewind 10 388",
+  "standard-2 rewind 10 400",
+  "standard-2 rewind 10 403",
+  "standard-2 rewind 10 409",
+  "standard-2 rewind 10 435",
+  "standard-2 rewind 10 468",
+  "standard-2 rewind 10 484",
+  "standard-2 rewind 10 490",
+  "standard-2 rewind 10 496",
+  "standard-0 wait 25 326",
+  "standard-1 wait 25 392",
+  "standard-1 wait 25 467",
+  "standard-0 ahead 25 101",
+  "standard-0 ahead 25 115",
+  "standard-0 ahead 25 128",
+  "standard-0 ahead 25 186",
+  "standard-0 ahead 25 203",
+  "standard-0 ahead 25 239",
+  "standard-0 ahead 25 291",
+  "standard-0 ahead 25 360",
+  "standard-1 ahead 25 149",
+  "standard-1 ahead 25 233",
+  "standard-1 ahead 25 421",
+  "standard-2 ahead 25 50",
+  "standard-2 ahead 25 79",
+  "standard-2 ahead 25 218",
+  "standard-2 ahead 25 263",
+  "standard-2 ahead 25 336",
+  "standard-2 ahead 25 368",
+  "standard-2 ahead 25 405",
+  "standard-2 ahead 25 408",
+  "standard-2 ahead 25 422",
+  "standard-2 ahead 25 440",
+  "standard-2 ahead 25 445",
+  "standard-2 ahead 25 490",
+  "standard-2 ahead 25 497",
+  "standard-0 rewind 25 4",
+  "standard-0 rewind 25 71",
+  "standard-0 rewind 25 85",
+  "standard-0 rewind 25 100",
+  "standard-0 rewind 25 114",
+  "standard-0 rewind 25 115",
+  "standard-0 rewind 25 117",
+  "standard-0 rewind 25 118",
+  "standard-0 rewind 25 183",
+  "standard-0 rewind 25 190",
+  "standard-0 rewind 25 194",
+  "standard-0 rewind 25 224",
+  "standard-0 rewind 25 238",
+  "standard-0 rewind 25 239",
+  "standard-0 rewind 25 244",
+  "standard-0 rewind 25 266",
+  "standard-0 rewind 25 291",
+  "standard-0 rewind 25 304",
+  "standard-0 rewind 25 305",
+  "standard-0 rewind 25 334",
+  "standard-0 rewind 25 343",
+  "standard-0 rewind 25 370",
+  "standard-0 rewind 25 376",
+  "standard-0 rewind 25 398",
+  "standard-0 rewind 25 405",
+  "standard-0 rewind 25 407",
+  "standard-0 rewind 25 416",
+  "standard-0 rewind 25 481",
+  "standard-0 rewind 25 483",
+  "standard-1 rewind 25 8",
+  "standard-1 rewind 25 52",
+  "standard-1 rewind 25 66",
+  "standard-1 rewind 25 80",
+  "standard-1 rewind 25 120",
+  "standard-1 rewind 25 166",
+  "standard-1 rewind 25 198",
+  "standard-1 rewind 25 225",
+  "standard-1 rewind 25 239",
+  "standard-1 rewind 25 249",
+  "standard-1 rewind 25 253",
+  "standard-1 rewind 25 256",
+  "standard-1 rewind 25 272",
+  "standard-1 rewind 25 283",
+  "standard-1 rewind 25 330",
+  "standard-1 rewind 25 346",
+  "standard-1 rewind 25 351",
+  "standard-1 rewind 25 401",
+  "standard-1 rewind 25 408",
+  "standard-1 rewind 25 422",
+  "standard-1 rewind 25 428",
+  "standard-1 rewind 25 437",
+  "standard-1 rewind 25 457",
+  "standard-2 rewind 25 3",
+  "standard-2 rewind 25 12",
+  "standard-2 rewind 25 15",
+  "standard-2 rewind 25 54",
+  "standard-2 rewind 25 75",
+  "standard-2 rewind 25 83",
+  "standard-2 rewind 25 91",
+  "standard-2 rewind 25 92",
+  "standard-2 rewind 25 101",
+  "standard-2 rewind 25 110",
+  "standard-2 rewind 25 183",
+  "standard-2 rewind 25 187",
+  "standard-2 rewind 25 221",
+  "standard-2 rewind 25 288",
+  "standard-2 rewind 25 357",
+  "standard-2 rewind 25 379",
+  "standard-2 rewind 25 453",
+  "standard-2 rewind 25 456",
+  "standard-0 wait 50 113",
+  "standard-0 wait 50 147",
+  "standard-0 wait 50 326",
+  "standard-1 wait 50 40",
+  "standard-1 wait 50 233",
+  "standard-0 ahead 50 340",
+  "standard-0 ahead 50 454",
+  "standard-2 ahead 50 494",
+  "standard-0 rewind 50 418",
+  "standard-1 rewind 50 13",
+  "standard-1 rewind 50 19",
+  "standard-1 rewind 50 60",
+  "standard-1 rewind 50 87",
+  "standard-1 rewind 50 92",
+  "standard-1 rewind 50 194",
+  "standard-1 rewind 50 248",
+  "standard-1 rewind 50 296",
+  "standard-1 rewind 50 297",
+  "standard-1 rewind 50 383",
+  "standard-1 rewind 50 414",
+  "standard-1 rewind 50 452",
+  "standard-2 rewind 50 38",
+  "standard-2 rewind 50 63",
+  "standard-2 rewind 50 301",
+  "standard-2 rewind 50 357",
+  "standard-2 rewind 50 414",
+  "standard-2 rewind 50 494",
+  "ahead-1 13",
+  "wait-0 91"
+ ],
+ "trials_with_another_outcome": [
+  "standard-0 rewind 25 71",
+  "standard-0 rewind 25 266",
+  "standard-0 rewind 25 483",
+  "standard-1 rewind 25 66",
+  "standard-1 rewind 25 80",
+  "standard-1 rewind 25 166",
+  "standard-2 rewind 25 288",
+  "standard-2 rewind 25 456"
+ ],
+ "cubes_that_end_more_than_1_mm_away": 99,
+ "real_time": {
+  "ahead-0": {
+   "trials": 100,
+   "success": 99.0,
+   "held": 99.0,
+   "steps": 49900,
+   "steps_per_second": 49.996,
+   "step_ms": [
+    20.0,
+    20.94,
+    21.82,
+    34.5
+   ],
+   "steps_over_25_ms": 17,
+   "looks": 500,
+   "picture_ms": [
+    17.1,
+    43.0,
+    53.3,
+    55.8
+   ],
+   "thinking_ms": [
+    128.5,
+    203.5,
+    239.9,
+    271.3
+   ],
+   "picture_to_action_ms": [
+    160.4,
+    240.7,
+    279.9,
+    299.6
+   ]
+  },
+  "ahead-1": {
+   "trials": 100,
+   "success": 93.0,
+   "held": 89.0,
+   "steps": 49900,
+   "steps_per_second": 49.997,
+   "step_ms": [
+    19.99,
+    20.98,
+    21.63,
+    33.6
+   ],
+   "steps_over_25_ms": 8,
+   "looks": 500,
+   "picture_ms": [
+    15.4,
+    42.8,
+    44.0,
+    52.2
+   ],
+   "thinking_ms": [
+    125.8,
+    175.7,
+    199.7,
+    251.1
+   ],
+   "picture_to_action_ms": [
+    160.3,
+    219.5,
+    242.4,
+    279.8
+   ]
+  },
+  "ahead-2": {
+   "trials": 100,
+   "success": 98.0,
+   "held": 98.0,
+   "steps": 49900,
+   "steps_per_second": 49.997,
+   "step_ms": [
+    19.99,
+    20.95,
+    21.59,
+    31.96
+   ],
+   "steps_over_25_ms": 10,
+   "looks": 500,
+   "picture_ms": [
+    14.6,
+    42.2,
+    43.6,
+    54.4
+   ],
+   "thinking_ms": [
+    126.7,
+    173.0,
+    202.8,
+    281.8
+   ],
+   "picture_to_action_ms": [
+    159.9,
+    200.9,
+    240.0,
+    320.9
+   ]
+  },
+  "wait-0": {
+   "trials": 100,
+   "success": 98.0,
+   "held": 98.0,
+   "steps": 49900,
+   "steps_per_second": 49.996,
+   "step_ms": [
+    19.99,
+    20.99,
+    21.61,
+    29.16
+   ],
+   "steps_over_25_ms": 7,
+   "looks": 400,
+   "picture_ms": [
+    16.3,
+    43.0,
+    43.8,
+    56.2
+   ],
+   "thinking_ms": [
+    127.8,
+    146.9,
+    156.0,
+    176.8
+   ],
+   "picture_to_action_ms": [
+    160.3,
+    200.1,
+    200.9,
+    219.7
+   ]
+  },
+  "ahead, all three": {
+   "trials": 300,
+   "success": 96.67,
+   "held": 95.33,
+   "steps": 149700,
+   "steps_per_second": 49.997,
+   "step_ms": [
+    20.0,
+    20.96,
+    21.67,
+    34.5
+   ],
+   "steps_over_25_ms": 35,
+   "looks": 1500,
+   "picture_ms": [
+    15.5,
+    42.7,
+    44.7,
+    55.8
+   ],
+   "thinking_ms": [
+    126.6,
+    181.3,
+    223.2,
+    281.8
+   ],
+   "picture_to_action_ms": [
+    160.1,
+    220.6,
+    260.9,
+    320.9
+   ]
+  }
+ },
+ "verdicts": {
+  "1": {
+   "trials": 100,
+   "numbers": 560000,
+   "numbers_that_differ": 0,
+   "stages_that_differ": 0,
+   "holds": true
+  },
+  "2a": {
+   "percent": 0.53,
+   "interval": [
+    -0.4,
+    1.53
+   ],
+   "holds": true
+  },
+  "2b": {
+   "percent": 27.87,
+   "interval": [
+    24.73,
+    31.07
+   ],
+   "holds": true
+  },
+  "3": {
+   "percent": 96.67,
+   "interval": [
+    94.33,
+    98.67
+   ],
+   "holds": true
+  }
+ },
+ "late": {
+  "none 0": {
+   "percent": 96.53,
+   "interval": [
+    95.27,
+    97.67
+   ],
+   "seeds": [
+    98.4,
+    93.6,
+    97.6
+   ]
+  },
+  "wait 10": {
+   "percent": 96.6,
+   "interval": [
+    95.33,
+    97.73
+   ],
+   "seeds": [
+    98.2,
+    93.8,
+    97.8
+   ]
+  },
+  "ahead 10": {
+   "percent": 97.0,
+   "interval": [
+    95.87,
+    98.0
+   ],
+   "seeds": [
+    99.2,
+    94.6,
+    97.2
+   ]
+  },
+  "rewind 10": {
+   "percent": 77.13,
+   "interval": [
+    73.87,
+    80.33
+   ],
+   "seeds": [
+    79.0,
+    70.8,
+    81.6
+   ]
+  },
+  "wait 25": {
+   "percent": 96.67,
+   "interval": [
+    95.47,
+    97.73
+   ],
+   "seeds": [
+    98.4,
+    93.8,
+    97.8
+   ]
+  },
+  "ahead 25": {
+   "percent": 97.07,
+   "interval": [
+    96.0,
+    98.07
+   ],
+   "seeds": [
+    99.4,
+    94.0,
+    97.8
+   ]
+  },
+  "rewind 25": {
+   "percent": 69.2,
+   "interval": [
+    66.13,
+    72.2
+   ],
+   "seeds": [
+    81.8,
+    69.2,
+    56.6
+   ]
+  },
+  "wait 50": {
+   "percent": 96.67,
+   "interval": [
+    95.47,
+    97.73
+   ],
+   "seeds": [
+    98.4,
+    93.8,
+    97.8
+   ]
+  },
+  "ahead 50": {
+   "percent": 97.2,
+   "interval": [
+    96.07,
+    98.2
+   ],
+   "seeds": [
+    98.8,
+    94.0,
+    98.8
+   ]
+  },
+  "rewind 50": {
+   "percent": 1.2,
+   "interval": [
+    0.67,
+    1.8
+   ],
+   "seeds": [
+    0.4,
+    2.4,
+    0.8
+   ]
+  }
+ },
+ "verdicts_if_held_at_the_end": {
+  "1": {
+   "trials": 100,
+   "numbers": 560000,
+   "numbers_that_differ": 0,
+   "stages_that_differ": 0,
+   "holds": true
+  },
+  "2a": {
+   "percent": -1.93,
+   "interval": [
+    -3.2,
+    -0.6
+   ],
+   "holds": true
+  },
+  "2b": {
+   "percent": 57.47,
+   "interval": [
+    54.73,
+    60.2
+   ],
+   "holds": true
+  },
+  "3": {
+   "percent": 95.33,
+   "interval": [
+    93.0,
+    97.67
+   ],
+   "holds": true
+  }
+ },
+ "late_held": {
+  "none 0": {
+   "percent": 95.73,
+   "interval": [
+    94.4,
+    97.0
+   ],
+   "seeds": [
+    98.2,
+    91.6,
+    97.4
+   ]
+  },
+  "wait 10": {
+   "percent": 95.73,
+   "interval": [
+    94.4,
+    97.0
+   ],
+   "seeds": [
+    98.0,
+    91.6,
+    97.6
+   ]
+  },
+  "ahead 10": {
+   "percent": 96.27,
+   "interval": [
+    95.0,
+    97.4
+   ],
+   "seeds": [
+    99.0,
+    92.6,
+    97.2
+   ]
+  },
+  "rewind 10": {
+   "percent": 76.13,
+   "interval": [
+    72.87,
+    79.4
+   ],
+   "seeds": [
+    78.8,
+    69.2,
+    80.4
+   ]
+  },
+  "wait 25": {
+   "percent": 95.6,
+   "interval": [
+    94.27,
+    96.8
+   ],
+   "seeds": [
+    97.8,
+    91.4,
+    97.6
+   ]
+  },
+  "ahead 25": {
+   "percent": 93.8,
+   "interval": [
+    92.13,
+    95.4
+   ],
+   "seeds": [
+    97.2,
+    88.8,
+    95.4
+   ]
+  },
+  "rewind 25": {
+   "percent": 36.33,
+   "interval": [
+    33.8,
+    38.87
+   ],
+   "seeds": [
+    62.2,
+    17.2,
+    29.6
+   ]
+  },
+  "wait 50": {
+   "percent": 95.67,
+   "interval": [
+    94.33,
+    96.87
+   ],
+   "seeds": [
+    98.0,
+    91.4,
+    97.6
+   ]
+  },
+  "ahead 50": {
+   "percent": 95.73,
+   "interval": [
+    94.33,
+    97.0
+   ],
+   "seeds": [
+    98.4,
+    90.6,
+    98.2
+   ]
+  },
+  "rewind 50": {
+   "percent": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "seeds": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "same_verdicts": true
+}

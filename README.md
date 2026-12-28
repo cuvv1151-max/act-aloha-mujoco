@@ -1,10 +1,11 @@
 # ACT from scratch: two robot arms hand over a cube
 
-[中文](README.zh-CN.md) · [report](docs/report.md) and [design, fixed before training](plan.md) (Chinese) · [![tests](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml)
+[中文](README.zh-CN.md) · in Chinese: reports on [training](docs/report.md) and [ROS 2](docs/ros2.md), designs fixed beforehand for [training](plan.md) and [ROS 2](ros2/plan.md) · [![tests](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/tests.yml) [![ros2](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/ros2.yml/badge.svg)](https://github.com/cuvv1151-max/act-aloha-mujoco/actions/workflows/ros2.yml)
 
 Imitation learning in simulation. A policy sees one camera and its own joints, and learns from 50 demonstrations to pick
 up a cube with the right arm and pass it to the left arm. The policy is
-[ACT](https://arxiv.org/abs/2304.13705) (Action Chunking with Transformers), written here in plain PyTorch.
+[ACT](https://arxiv.org/abs/2304.13705) (Action Chunking with Transformers), written here in plain PyTorch. The trained
+policy then runs as a set of ROS 2 nodes, in real time at 50 Hz on a laptop without a graphics card.
 
 ![The trained policy](docs/success.gif)
 
@@ -34,6 +35,26 @@ step. A separate program played all 9,800 recorded trials again and found the sa
 
 ![Success of every setting, and where standard ACT succeeds](docs/results.png)
 
+## ROS 2, in real time on a laptop
+
+![A trial in real time](docs/ros2.gif)
+
+*The first trial in real time on the laptop. The arms (grey) keep moving while the network computes (blue).*
+
+The arms, the camera and the policy are ROS 2 nodes that exchange standard messages. The network takes about 0.13 s for
+each plan, and the arms do not wait for it: the policy looks 0.5 s before its plan ends, the new plan carries the time of
+that look, and the robot skips the steps that it has made meanwhile.
+
+- **96.7 % of 300 trials in real time succeed** (95 % interval 94.7 to 98.7), at 50.0 steps a second.
+- **The nodes do not change the policy.** Over 100 trials, all 560,000 numbers of its actions equal those of a run without ROS.
+- **How a late plan is joined matters.** With plans 0.5 s late, 97.1 % succeed when the steps already made are skipped, and
+  69.1 % when every plan starts from its first step.
+
+![Success and time against the delay, and the delays measured on the laptop](docs/ros2.png)
+
+Here too the criteria for three verdicts were fixed before the test, and all three hold, also by the stricter criterion. A separate
+program played all 15,500 trials again and came to the same verdicts. Nodes, topics and how to start them: [ros2/README.md](ros2/README.md) (Chinese).
+
 ## What is in it
 
 - **Environment** ([`act/cell.py`](act/cell.py)): the ViperX arms and the task of ACT's simulated cube transfer, on the plain
@@ -53,6 +74,8 @@ pip install -r requirements.txt
 python -m unittest                     # physics, network, training that resumes exactly, scoring
 bash server.sh                         # Linux with a GPU: the whole experiment, and again after an interruption
 bash server.sh --small                 # the same chain with a tiny network, a few minutes without a GPU
+python ros2/study/run.py --show        # Windows or Linux: installs ROS 2 and shows the arms in real time; needs trained weights
+python ros2/study/run.py --small       # a small version of the ROS 2 experiment, without weights
 ```
 
 ## Files
@@ -67,7 +90,8 @@ bash server.sh --small                 # the same chain with a tiny network, a f
 | `act/score.py` | success rates, intervals, verdicts |
 | `act/lock.py`, `results/` | test positions and fingerprints, fixed before training; the outcome of every trial and the tables |
 | `act/server.py`, `server.sh` | the whole experiment on a rented GPU |
-| `report/` | the separate check, the test on another computer, where each hand closes, figures and animations |
+| `ros2/` | the three ROS 2 packages, their installation, the tests in real time, and the results |
+| `report/` | separate checks of both experiments, analyses after the fact, figures and animations |
 | `tests/` | unit tests, run by GitHub Actions on Linux and Windows |
 
 Simulation only: nothing here has run on a real robot. Code under the MIT licence; the robot models in `assets/` are from

@@ -1,0 +1,496 @@
+{
+ "none 0": {
+  "trials": 1500,
+  "jump": {
+   "median": 0.8,
+   "p95": 3.1,
+   "max": 21.5,
+   "n": 4500
+  },
+  "failed": {
+   "all": 52,
+   "never_touched": 7,
+   "touched": 9,
+   "dropped": 36,
+   "soon": 1
+  },
+  "lost": 12,
+  "at_the_last_take_over": {
+   "trials": 7,
+   "jump": [
+    3.2,
+    4.4,
+    5.0
+   ],
+   "in_the_left_arm": 7,
+   "apart": 0,
+   "behind": null
+  },
+  "held": {
+   "trials": 1436,
+   "jump": [
+    0.1,
+    0.4,
+    5.1
+   ],
+   "in_the_left_arm": 1064,
+   "apart": 1,
+   "behind": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  }
+ },
+ "wait 10": {
+  "trials": 1500,
+  "jump": {
+   "median": 0.8,
+   "p95": 3.1,
+   "max": 21.5,
+   "n": 4500
+  },
+  "failed": {
+   "all": 51,
+   "never_touched": 5,
+   "touched": 7,
+   "dropped": 39,
+   "soon": 0
+  },
+  "lost": 13,
+  "at_the_last_take_over": {
+   "trials": 9,
+   "jump": [
+    3.5,
+    4.7,
+    5.0
+   ],
+   "in_the_left_arm": 9,
+   "apart": 0,
+   "behind": null
+  },
+  "held": {
+   "trials": 1436,
+   "jump": [
+    0.1,
+    0.4,
+    5.0
+   ],
+   "in_the_left_arm": 1054,
+   "apart": 2,
+   "behind": [
+    12.0,
+    12.0,
+    12.0
+   ]
+  }
+ },
+ "ahead 10": {
+  "trials": 1500,
+  "jump": {
+   "median": 1.2,
+   "p95": 5.4,
+   "max": 44.8,
+   "n": 6000
+  },
+  "failed": {
+   "all": 45,
+   "never_touched": 8,
+   "touched": 7,
+   "dropped": 30,
+   "soon": 5
+  },
+  "lost": 11,
+  "at_the_last_take_over": {
+   "trials": 0,
+   "jump": null,
+   "in_the_left_arm": 0,
+   "apart": 0,
+   "behind": null
+  },
+  "held": {
+   "trials": 1444,
+   "jump": [
+    0.0,
+    0.2,
+    1.5
+   ],
+   "in_the_left_arm": 116,
+   "apart": 0,
+   "behind": null
+  }
+ },
+ "rewind 10": {
+  "trials": 1500,
+  "jump": {
+   "median": 5.1,
+   "p95": 19.9,
+   "max": 51.0,
+   "n": 6000
+  },
+  "failed": {
+   "all": 343,
+   "never_touched": 5,
+   "touched": 6,
+   "dropped": 332,
+   "soon": 305
+  },
+  "lost": 15,
+  "at_the_last_take_over": {
+   "trials": 0,
+   "jump": null,
+   "in_the_left_arm": 0,
+   "apart": 0,
+   "behind": null
+  },
+  "held": {
+   "trials": 1142,
+   "jump": [
+    0.0,
+    0.1,
+    6.6
+   ],
+   "in_the_left_arm": 92,
+   "apart": 0,
+   "behind": null
+  }
+ },
+ "wait 25": {
+  "trials": 1500,
+  "jump": {
+   "median": 0.8,
+   "p95": 3.1,
+   "max": 21.5,
+   "n": 4500
+  },
+  "failed": {
+   "all": 50,
+   "never_touched": 6,
+   "touched": 8,
+   "dropped": 36,
+   "soon": 0
+  },
+  "lost": 16,
+  "at_the_last_take_over": {
+   "trials": 11,
+   "jump": [
+    1.8,
+    4.7,
+    5.0
+   ],
+   "in_the_left_arm": 11,
+   "apart": 0,
+   "behind": null
+  },
+  "held": {
+   "trials": 1434,
+   "jump": [
+    0.1,
+    0.4,
+    4.9
+   ],
+   "in_the_left_arm": 1055,
+   "apart": 1,
+   "behind": [
+    27.0,
+    27.0,
+    27.0
+   ]
+  }
+ },
+ "ahead 25": {
+  "trials": 1500,
+  "jump": {
+   "median": 1.1,
+   "p95": 7.4,
+   "max": 39.3,
+   "n": 6000
+  },
+  "failed": {
+   "all": 44,
+   "never_touched": 6,
+   "touched": 6,
+   "dropped": 32,
+   "soon": 5
+  },
+  "lost": 49,
+  "at_the_last_take_over": {
+   "trials": 31,
+   "jump": [
+    11.2,
+    16.1,
+    20.2
+   ],
+   "in_the_left_arm": 31,
+   "apart": 31,
+   "behind": [
+    22.0,
+    31.0,
+    48.0
+   ]
+  },
+  "held": {
+   "trials": 1407,
+   "jump": [
+    0.1,
+    0.8,
+    13.5
+   ],
+   "in_the_left_arm": 868,
+   "apart": 6,
+   "behind": [
+    23.0,
+    25.0,
+    27.0
+   ]
+  }
+ },
+ "rewind 25": {
+  "trials": 1500,
+  "jump": {
+   "median": 13.1,
+   "p95": 23.4,
+   "max": 47.6,
+   "n": 6000
+  },
+  "failed": {
+   "all": 463,
+   "never_touched": 5,
+   "touched": 6,
+   "dropped": 452,
+   "soon": 336
+  },
+  "lost": 494,
+  "at_the_last_take_over": {
+   "trials": 224,
+   "jump": [
+    11.7,
+    14.0,
+    19.0
+   ],
+   "in_the_left_arm": 224,
+   "apart": 139,
+   "behind": [
+    24.0,
+    27.0,
+    75.0
+   ]
+  },
+  "held": {
+   "trials": 543,
+   "jump": [
+    0.1,
+    12.2,
+    36.0
+   ],
+   "in_the_left_arm": 469,
+   "apart": 107,
+   "behind": [
+    0.0,
+    26.0,
+    36.0
+   ]
+  }
+ },
+ "wait 50": {
+  "trials": 1500,
+  "jump": {
+   "median": 0.8,
+   "p95": 3.1,
+   "max": 21.5,
+   "n": 4500
+  },
+  "failed": {
+   "all": 50,
+   "never_touched": 6,
+   "touched": 8,
+   "dropped": 36,
+   "soon": 0
+  },
+  "lost": 15,
+  "at_the_last_take_over": {
+   "trials": 10,
+   "jump": [
+    1.1,
+    4.7,
+    5.0
+   ],
+   "in_the_left_arm": 10,
+   "apart": 0,
+   "behind": null
+  },
+  "held": {
+   "trials": 1435,
+   "jump": [
+    0.1,
+    0.4,
+    5.0
+   ],
+   "in_the_left_arm": 1066,
+   "apart": 3,
+   "behind": [
+    52.0,
+    52.0,
+    53.0
+   ]
+  }
+ },
+ "ahead 50": {
+  "trials": 1500,
+  "jump": {
+   "median": 1.0,
+   "p95": 3.2,
+   "max": 20.5,
+   "n": 9000
+  },
+  "failed": {
+   "all": 42,
+   "never_touched": 7,
+   "touched": 10,
+   "dropped": 25,
+   "soon": 1
+  },
+  "lost": 22,
+  "at_the_last_take_over": {
+   "trials": 1,
+   "jump": [
+    12.0,
+    12.0,
+    12.0
+   ],
+   "in_the_left_arm": 1,
+   "apart": 0,
+   "behind": null
+  },
+  "held": {
+   "trials": 1436,
+   "jump": [
+    0.1,
+    1.0,
+    12.8
+   ],
+   "in_the_left_arm": 21,
+   "apart": 0,
+   "behind": null
+  }
+ },
+ "rewind 50": {
+  "trials": 1500,
+  "jump": {
+   "median": 16.0,
+   "p95": 50.1,
+   "max": 69.7,
+   "n": 9000
+  },
+  "failed": {
+   "all": 1482,
+   "never_touched": 176,
+   "touched": 245,
+   "dropped": 1061,
+   "soon": 947
+  },
+  "lost": 18,
+  "at_the_last_take_over": {
+   "trials": 7,
+   "jump": [
+    18.4,
+    19.0,
+    21.8
+   ],
+   "in_the_left_arm": 5,
+   "apart": 7,
+   "behind": [
+    51.0,
+    64.0,
+    78.0
+   ]
+  },
+  "held": {
+   "trials": 0,
+   "jump": null,
+   "in_the_left_arm": 0,
+   "apart": 0,
+   "behind": null
+  }
+ },
+ "an ordinary step, without delay": 0.49,
+ "real time": {
+  "trials": 300,
+  "jump": {
+   "median": 0.8,
+   "p95": 2.6,
+   "max": 14.3,
+   "n": 1200
+  },
+  "failed": {
+   "all": 10,
+   "never_touched": 3,
+   "touched": 1,
+   "dropped": 6,
+   "soon": 1
+  },
+  "lost": 4,
+  "at_the_last_take_over": {
+   "trials": 1,
+   "jump": [
+    8.3,
+    8.3,
+    8.3
+   ],
+   "in_the_left_arm": 1,
+   "apart": 1,
+   "behind": [
+    19.0,
+    19.0,
+    19.0
+   ]
+  },
+  "held": {
+   "trials": 286,
+   "jump": [
+    0.1,
+    0.7,
+    10.3
+   ],
+   "in_the_left_arm": 217,
+   "apart": 8,
+   "behind": [
+    8.0,
+    26.0,
+    46.0
+   ]
+  }
+ },
+ "the 300 trials in real time": {
+  "real time": {
+   "success": 290,
+   "held_at_the_end": 286
+  },
+  "no delay": {
+   "success": 284,
+   "held_at_the_end": 283
+  },
+  "ahead 0.2 s": {
+   "success": 288,
+   "held_at_the_end": 286
+  },
+  "ahead 0.5 s": {
+   "success": 290,
+   "held_at_the_end": 279
+  },
+  "failed": 10,
+  "also failed without delay": 10,
+  "farthest from the edge in cm": 0.92
+ },
+ "failures without delay, farthest from the edge in cm": 1.61,
+ "seed 0, positions 0 to 99, in real time": {
+  "ahead": {
+   "success": 99,
+   "median_seconds_until_handed_over": 5.28
+  },
+  "wait": {
+   "success": 98,
+   "median_seconds_until_handed_over": 5.58
+  }
+ }
+}

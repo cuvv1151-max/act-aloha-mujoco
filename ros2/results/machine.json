@@ -1,0 +1,16 @@
+{
+ "system": "Windows-11-10.0.26300-SP0",
+ "processor": "Intel(R) Core(TM) Ultra 7 255H",
+ "cores": 16,
+ "python": "3.12.16",
+ "torch": "2.15.0",
+ "mujoco": "4.2.0",
+ "ros": "jazzy",
+ "renderer": "Intel(R) Arc(TM) 140T GPU (16GB): 8 ms per picture, 0.01 of 255 away from the stored one",
+ "threads": 8,
+ "seeds": [
+  0,
+  1,
+  2
+ ]
+}

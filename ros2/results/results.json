@@ -1,0 +1,575 @@
+{
+ "same": {
+  "trials": 100,
+  "numbers": 560000,
+  "numbers_that_differ": 0,
+  "stages_that_differ": 0,
+  "cube_ends_apart_in_metres": 0.0,
+  "trials_that_differ": 0,
+  "of_these_also_differ_between_two_runs_without_ros": 0
+ },
+ "late": {
+  "none 0": {
+   "success": {
+    "percent": 96.53,
+    "interval": [
+     95.27,
+     97.67
+    ],
+    "seeds": [
+     98.4,
+     93.6,
+     97.6
+    ]
+   },
+   "held": {
+    "percent": 95.73,
+    "interval": [
+     94.4,
+     96.93
+    ],
+    "seeds": [
+     98.2,
+     91.6,
+     97.4
+    ]
+   },
+   "seconds": 9.0
+  },
+  "wait 10": {
+   "success": {
+    "percent": 96.6,
+    "interval": [
+     95.33,
+     97.73
+    ],
+    "seeds": [
+     98.2,
+     93.8,
+     97.8
+    ]
+   },
+   "held": {
+    "percent": 95.73,
+    "interval": [
+     94.4,
+     96.93
+    ],
+    "seeds": [
+     98.0,
+     91.6,
+     97.6
+    ]
+   },
+   "seconds": 9.8
+  },
+  "ahead 10": {
+   "success": {
+    "percent": 97.0,
+    "interval": [
+     95.87,
+     98.0
+    ],
+    "seeds": [
+     99.2,
+     94.6,
+     97.2
+    ]
+   },
+   "held": {
+    "percent": 96.27,
+    "interval": [
+     95.0,
+     97.4
+    ],
+    "seeds": [
+     99.0,
+     92.6,
+     97.2
+    ]
+   },
+   "seconds": 9.2
+  },
+  "rewind 10": {
+   "success": {
+    "percent": 77.13,
+    "interval": [
+     73.73,
+     80.27
+    ],
+    "seeds": [
+     79.0,
+     70.8,
+     81.6
+    ]
+   },
+   "held": {
+    "percent": 76.13,
+    "interval": [
+     72.73,
+     79.27
+    ],
+    "seeds": [
+     78.8,
+     69.2,
+     80.4
+    ]
+   },
+   "seconds": 10.0
+  },
+  "wait 25": {
+   "success": {
+    "percent": 96.67,
+    "interval": [
+     95.47,
+     97.73
+    ],
+    "seeds": [
+     98.4,
+     93.8,
+     97.8
+    ]
+   },
+   "held": {
+    "percent": 95.6,
+    "interval": [
+     94.27,
+     96.8
+    ],
+    "seeds": [
+     97.8,
+     91.4,
+     97.6
+    ]
+   },
+   "seconds": 11.0
+  },
+  "ahead 25": {
+   "success": {
+    "percent": 97.07,
+    "interval": [
+     96.0,
+     98.0
+    ],
+    "seeds": [
+     99.4,
+     94.0,
+     97.8
+    ]
+   },
+   "held": {
+    "percent": 93.8,
+    "interval": [
+     92.13,
+     95.4
+    ],
+    "seeds": [
+     97.2,
+     88.8,
+     95.4
+    ]
+   },
+   "seconds": 9.5
+  },
+  "rewind 25": {
+   "success": {
+    "percent": 69.13,
+    "interval": [
+     66.0,
+     72.27
+    ],
+    "seeds": [
+     81.6,
+     69.2,
+     56.6
+    ]
+   },
+   "held": {
+    "percent": 36.2,
+    "interval": [
+     33.6,
+     38.8
+    ],
+    "seeds": [
+     62.0,
+     17.0,
+     29.6
+    ]
+   },
+   "seconds": 11.5
+  },
+  "wait 50": {
+   "success": {
+    "percent": 96.67,
+    "interval": [
+     95.47,
+     97.73
+    ],
+    "seeds": [
+     98.4,
+     93.8,
+     97.8
+    ]
+   },
+   "held": {
+    "percent": 95.67,
+    "interval": [
+     94.33,
+     96.87
+    ],
+    "seeds": [
+     98.0,
+     91.4,
+     97.6
+    ]
+   },
+   "seconds": 13.0
+  },
+  "ahead 50": {
+   "success": {
+    "percent": 97.2,
+    "interval": [
+     96.07,
+     98.2
+    ],
+    "seeds": [
+     98.8,
+     94.0,
+     98.8
+    ]
+   },
+   "held": {
+    "percent": 95.73,
+    "interval": [
+     94.4,
+     96.93
+    ],
+    "seeds": [
+     98.4,
+     90.6,
+     98.2
+    ]
+   },
+   "seconds": 10.0
+  },
+  "rewind 50": {
+   "success": {
+    "percent": 1.2,
+    "interval": [
+     0.67,
+     1.8
+    ],
+    "seeds": [
+     0.4,
+     2.4,
+     0.8
+    ]
+   },
+   "held": {
+    "percent": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": 16.0
+  }
+ },
+ "live": {
+  "ahead": {
+   "success": {
+    "percent": 96.67,
+    "interval": [
+     94.67,
+     98.67
+    ],
+    "seeds": [
+     96.67
+    ]
+   },
+   "held": {
+    "percent": 95.33,
+    "interval": [
+     93.0,
+     97.67
+    ],
+    "seeds": [
+     95.33
+    ]
+   },
+   "trials": 300,
+   "steps_per_second": 49.997,
+   "median_seconds_until_handed_over": 5.16
+  },
+  "wait": {
+   "success": {
+    "percent": 98.0,
+    "interval": [
+     95.0,
+     100.0
+    ],
+    "seeds": [
+     98.0
+    ]
+   },
+   "held": {
+    "percent": 98.0,
+    "interval": [
+     95.0,
+     100.0
+    ],
+    "seeds": [
+     98.0
+    ]
+   },
+   "trials": 100,
+   "steps_per_second": 49.996,
+   "median_seconds_until_handed_over": 5.58
+  }
+ },
+ "times": {
+  "ahead-0": {
+   "from_step_to_step": {
+    "p50": 20.0,
+    "p95": 20.94,
+    "p99": 21.82,
+    "max": 34.5,
+    "n": 49900
+   },
+   "percent_over_25_ms": 0.034,
+   "behind_after_a_trial": {
+    "p50": 0.69,
+    "p95": 1.32,
+    "p99": 1.71,
+    "max": 2.31,
+    "n": 100
+   },
+   "picture": {
+    "p50": 17.14,
+    "p95": 42.97,
+    "p99": 53.3,
+    "max": 55.83,
+    "n": 500
+   },
+   "thinking": {
+    "p50": 128.47,
+    "p95": 203.53,
+    "p99": 239.9,
+    "max": 271.33,
+    "n": 500
+   },
+   "whole": {
+    "p50": 160.38,
+    "p95": 240.68,
+    "p99": 279.9,
+    "max": 299.56,
+    "n": 500
+   }
+  },
+  "ahead-1": {
+   "from_step_to_step": {
+    "p50": 19.99,
+    "p95": 20.98,
+    "p99": 21.63,
+    "max": 33.6,
+    "n": 49900
+   },
+   "percent_over_25_ms": 0.016,
+   "behind_after_a_trial": {
+    "p50": 0.6,
+    "p95": 1.12,
+    "p99": 1.5,
+    "max": 2.63,
+    "n": 100
+   },
+   "picture": {
+    "p50": 15.36,
+    "p95": 42.82,
+    "p99": 43.98,
+    "max": 52.17,
+    "n": 500
+   },
+   "thinking": {
+    "p50": 125.79,
+    "p95": 175.7,
+    "p99": 199.73,
+    "max": 251.11,
+    "n": 500
+   },
+   "whole": {
+    "p50": 160.28,
+    "p95": 219.53,
+    "p99": 242.37,
+    "max": 279.76,
+    "n": 500
+   }
+  },
+  "ahead-2": {
+   "from_step_to_step": {
+    "p50": 19.99,
+    "p95": 20.95,
+    "p99": 21.59,
+    "max": 31.96,
+    "n": 49900
+   },
+   "percent_over_25_ms": 0.02,
+   "behind_after_a_trial": {
+    "p50": 0.63,
+    "p95": 1.32,
+    "p99": 1.84,
+    "max": 3.32,
+    "n": 100
+   },
+   "picture": {
+    "p50": 14.59,
+    "p95": 42.21,
+    "p99": 43.57,
+    "max": 54.43,
+    "n": 500
+   },
+   "thinking": {
+    "p50": 126.68,
+    "p95": 173.05,
+    "p99": 202.77,
+    "max": 281.82,
+    "n": 500
+   },
+   "whole": {
+    "p50": 159.94,
+    "p95": 200.87,
+    "p99": 239.99,
+    "max": 320.85,
+    "n": 500
+   }
+  },
+  "wait-0": {
+   "from_step_to_step": {
+    "p50": 19.99,
+    "p95": 20.99,
+    "p99": 21.61,
+    "max": 29.16,
+    "n": 49900
+   },
+   "percent_over_25_ms": 0.014,
+   "behind_after_a_trial": {
+    "p50": 0.65,
+    "p95": 1.23,
+    "p99": 4.48,
+    "max": 5.04,
+    "n": 100
+   },
+   "picture": {
+    "p50": 16.31,
+    "p95": 43.01,
+    "p99": 43.79,
+    "max": 56.18,
+    "n": 400
+   },
+   "thinking": {
+    "p50": 127.76,
+    "p95": 146.9,
+    "p99": 155.98,
+    "max": 176.76,
+    "n": 400
+   },
+   "whole": {
+    "p50": 160.3,
+    "p95": 200.13,
+    "p99": 200.85,
+    "max": 219.66,
+    "n": 400
+   }
+  }
+ },
+ "verdicts": {
+  "1 the nodes act exactly as the network alone": {
+   "numbers_that_differ": 0,
+   "holds": true
+  },
+  "2a thinking ahead costs less than 5 points at 0.5 s": {
+   "percent": 0.53,
+   "interval": [
+    -0.4,
+    1.53
+   ],
+   "seeds": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "holds": true
+  },
+  "2b leaving out the steps that have gone by is better": {
+   "percent": 27.93,
+   "interval": [
+    24.73,
+    31.2
+   ],
+   "seeds": [
+    17.8,
+    24.8,
+    41.2
+   ],
+   "holds": true
+  },
+  "3 at 50 Hz on the laptop more than 90 % succeed": {
+   "percent": 96.67,
+   "interval": [
+    94.67,
+    98.67
+   ],
+   "seeds": [
+    96.67
+   ],
+   "holds": true
+  }
+ },
+ "verdicts_if_held_at_the_end": {
+  "1 the nodes act exactly as the network alone": {
+   "numbers_that_differ": 0,
+   "holds": true
+  },
+  "2a thinking ahead costs less than 5 points at 0.5 s": {
+   "percent": -1.93,
+   "interval": [
+    -3.2,
+    -0.6
+   ],
+   "seeds": [
+    -1.0,
+    -2.8,
+    -2.0
+   ],
+   "holds": true
+  },
+  "2b leaving out the steps that have gone by is better": {
+   "percent": 57.6,
+   "interval": [
+    54.87,
+    60.27
+   ],
+   "seeds": [
+    35.2,
+    71.8,
+    65.8
+   ],
+   "holds": true
+  },
+  "3 at 50 Hz on the laptop more than 90 % succeed": {
+   "percent": 95.33,
+   "interval": [
+    93.0,
+    97.67
+   ],
+   "seeds": [
+    95.33
+   ],
+   "holds": true
+  }
+ }
+}
