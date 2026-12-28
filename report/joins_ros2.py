@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
+from report.aim import Hand
+
 ROOT = Path(__file__).resolve().parent.parent
 LEFT, RIGHT, RIGHT_HAND, SOON = slice(0, 6), slice(7, 13), 13, 10
 CASES = [("none", 0)]+[(way, delay) for delay in (10, 25, 50) for way in ("wait", "ahead", "rewind")]
@@ -80,6 +82,10 @@ def main(archive, file=ROOT/"ros2"/"results"/"joins.json"):
     found["an ordinary step, without delay"] = round(float(np.median(usual)), 2)
     real = [read(n) for n in names if n.startswith("live/ahead")]
     found["real time"] = summary([trial(r["actions"], r["stages"], np.flatnonzero(np.diff(r["plan"], prepend=-1))[1:].tolist()) for r in real])
+    hand, off = Hand(), {True: [], False: []}                                  # cm from the cube to where the right hand closes, as in report/aim.py
+    for r in real:
+        off[bool((r["stages"] == 4).any())].append(100*float(np.linalg.norm(np.subtract(hand.closes(r["actions"])[1:], r["cube"]))))
+    found["real time"]["hand_closes_cm_beside_the_cube"] = dict(succeeded=spread(off[True]), failed=spread(off[False]))
 
     # the same networks at the same positions, with and without a delay
     with (Path(file).parent/"trials.csv").open(newline="", encoding="utf-8") as f:

@@ -459,6 +459,18 @@
     26.0,
     46.0
    ]
+  },
+  "hand_closes_cm_beside_the_cube": {
+   "succeeded": [
+    0.0,
+    0.6,
+    2.5
+   ],
+   "failed": [
+    2.0,
+    2.6,
+    3.3
+   ]
   }
  },
  "the 300 trials in real time": {
